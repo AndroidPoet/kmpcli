@@ -60,6 +60,9 @@ check "with Compose it gets every Compose rule too" 'grep -q "^# Writing Compose
 : > "$tmp/started"
 (cd "$tmp/kmp" && echo true | KMPCLI_RULES=off "$bin" >/dev/null 2>&1)
 check "KMPCLI_RULES=off leaves them out" '[ -s "$tmp/started" ] && ! grep -q -- "--append-system-prompt" "$tmp/started"'
+: > "$tmp/started"
+mkdir "$tmp/new"; (cd "$tmp/new" && echo true | KMPCLI_RULES=on "$bin" >/dev/null 2>&1)
+check "KMPCLI_RULES=on gives both sets in a directory with no build files" 'grep -q -- "--append-system-prompt # Building a Kotlin Multiplatform app" "$tmp/started" && grep -q "^# Writing Compose code" "$tmp/started"'
 check "kmpcli rules prints both rule sets" '"$bin" rules | grep -q "^## Done means" && "$bin" rules | grep -q "DefaultsVisibility"'
 
 "$bin" stop --all >/dev/null 2>&1

@@ -59,7 +59,10 @@ up front), `open`, or `closed`. A background turn is over when its state is no l
 In a Kotlin Multiplatform or Compose project a thread is given these rules by itself. Read them
 once yourself before you write prompts for such a project, and name in each prompt the module
 and the Gradle task that proves the work. For a new app, ask your user whether they want one
-module or several, and say which in the prompt: a background thread has nobody to ask.
+module or several, and say which in the prompt: a background thread has nobody to ask. An empty
+directory is not yet such a project, so start the first thread of a new app with the rules:
+
+    KMPCLI_RULES=on kmpcli --mode full-access "<prompt>" </dev/null
 
 ## Rules
 

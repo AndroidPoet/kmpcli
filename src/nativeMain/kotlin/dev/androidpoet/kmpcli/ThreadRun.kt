@@ -8,7 +8,7 @@ import dev.androidpoet.kmpcli.agent.agentNamed
 import dev.androidpoet.kmpcli.agent.session
 import dev.androidpoet.kmpcli.cli.BUILD_FILES
 import dev.androidpoet.kmpcli.cli.CHECKPOINT_COMMAND
-import dev.androidpoet.kmpcli.cli.projectRules
+import dev.androidpoet.kmpcli.cli.threadRules
 import dev.androidpoet.kmpcli.model.ApprovalDecision
 import dev.androidpoet.kmpcli.model.PermissionMode
 import dev.androidpoet.kmpcli.model.ThreadEvent
@@ -284,7 +284,8 @@ internal class ThreadRun(
         closeProcess()
         val claude = environment.firstOrNull { it.startsWith("KMPCLI_AGENT=") }?.substringAfter('=')?.takeIf { it.isNotEmpty() }
         val agent = agentNamed(thread.agent, claude ?: "claude") ?: throw SpawnError("unknown agent ${thread.agent}")
-        val rules = if ("KMPCLI_RULES=off" in environment) null else projectRules(buildFilesAround(thread.cwd))
+        val setting = environment.firstOrNull { it.startsWith("KMPCLI_RULES=") }?.substringAfter('=')
+        val rules = threadRules(setting, buildFilesAround(thread.cwd))
         val session = agent.session(SessionSpec(thread.mode, thread.model, thread.agentSessionId, thread.cwd, instructions = rules))
         conversation = session.conversation
         process = AgentProcess(session.command.first(), session.command.drop(1), thread.cwd, environment).also { guard?.watch(it.pid) }

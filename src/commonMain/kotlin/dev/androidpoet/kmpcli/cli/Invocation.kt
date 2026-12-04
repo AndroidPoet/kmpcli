@@ -51,7 +51,8 @@ notification when it finishes or needs an approval; KMPCLI_NOTIFY=off turns that
 In a git repository every turn is checkpointed, which is what diff and undo use.
 
 In a Kotlin Multiplatform or Compose project the agent is given the matching rules
-that `kmpcli rules` prints, with every thread; KMPCLI_RULES=off turns that off."""
+that `kmpcli rules` prints, with every thread; KMPCLI_RULES=off turns that off.
+For a new app in an empty directory, KMPCLI_RULES=on gives them before any build file exists."""
 
 /** Words kmpcli starts itself with; they are not for people. */
 const val SERVICE_COMMAND = "internal-service"

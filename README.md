@@ -72,7 +72,12 @@ rules that fit:
 kmpcli rules                  # read them
 kmpcli rules > AGENTS.md      # or hand them to an agent kmpcli does not start
 KMPCLI_RULES=off kmpcli ...   # a thread without them
+KMPCLI_RULES=on kmpcli ...    # a thread with both sets, whatever the directory holds
 ```
+
+A new app has no build files yet, so nothing tells kmpcli what it will be. Start its first
+thread with `KMPCLI_RULES=on`; once the build files exist, later threads get the rules by
+themselves.
 
 **KMP rules.** The project's own conventions come first. Then:
 
@@ -248,7 +253,7 @@ checkpointed, so it can be taken back. Undo restores files only; the agent still
 | `KMPCLI_HOME` | where threads and the service's socket live (default `~/.kmpcli`) |
 | `KMPCLI_NOTIFY` | `off` for no notifications, or a program to run instead of the macOS one |
 | `KMPCLI_AGENT` | a program to run in place of `claude`; the tests use it for a scripted agent |
-| `KMPCLI_RULES` | `off` starts threads without the KMP and Compose rules |
+| `KMPCLI_RULES` | `off` starts threads without the KMP and Compose rules; `on` starts them with both, also outside such a project |
 | `NO_COLOR` | plain output, no styling |
 
 ## Build

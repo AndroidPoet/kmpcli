@@ -4,6 +4,7 @@ import dev.androidpoet.kmpcli.cli.COMPOSE_RULES
 import dev.androidpoet.kmpcli.cli.KMP_RULES
 import dev.androidpoet.kmpcli.cli.isKmpBuild
 import dev.androidpoet.kmpcli.cli.projectRules
+import dev.androidpoet.kmpcli.cli.threadRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -70,6 +71,33 @@ class RulesTest {
         val rules = projectRules(buildFiles)
 
         assertEquals(null, rules)
+    }
+
+    @Test
+    fun test_threadRules_onWithNoBuildFiles_givesBothKmpFirst() {
+        val buildFiles = emptyList<String>()
+
+        val rules = threadRules("on", buildFiles)
+
+        assertEquals("$KMP_RULES\n\n$COMPOSE_RULES", rules)
+    }
+
+    @Test
+    fun test_threadRules_offInAKmpProject_givesNothing() {
+        val buildFiles = listOf("""plugins { kotlin("multiplatform") }""")
+
+        val rules = threadRules("off", buildFiles)
+
+        assertEquals(null, rules)
+    }
+
+    @Test
+    fun test_threadRules_unsetInAKmpProject_givesWhatTheBuildCallsFor() {
+        val buildFiles = listOf("""plugins { kotlin("multiplatform") }""")
+
+        val rules = threadRules(null, buildFiles)
+
+        assertEquals(KMP_RULES, rules)
     }
 
     @Test

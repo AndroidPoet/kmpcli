@@ -170,5 +170,16 @@ fun projectRules(buildFiles: List<String>): String? = listOfNotNull(
     COMPOSE_RULES.takeIf { buildFiles.any(::isComposeBuild) },
 ).takeIf { it.isNotEmpty() }?.joinToString("\n\n")
 
+/**
+ * The rules for a thread. [setting] is what `KMPCLI_RULES` says: `off` for none, `on` for both
+ * sets wherever the thread works (a new app has no build files yet), anything else for what the
+ * project's [buildFiles] call for.
+ */
+fun threadRules(setting: String?, buildFiles: List<String>): String? = when (setting) {
+    "off" -> null
+    "on" -> "$KMP_RULES\n\n$COMPOSE_RULES"
+    else -> projectRules(buildFiles)
+}
+
 /** The files, relative to a directory, that say what kind of build lives there. */
 val BUILD_FILES = listOf("gradle/libs.versions.toml", "build.gradle.kts", "build.gradle")
