@@ -24,6 +24,9 @@ none, follow these.
   one shared module, or several modules? Wait for the answer; do not pick for them. One module
   suits a small app or a prototype; several suit an app with many features or more than one
   developer, at the price of more build files.
+- If the prompt already says which, do that and do not ask. If you asked and nobody can answer
+  (you run in the background, or another agent started you), create nothing: end the turn by
+  saying that this choice is open.
 - One module: a `shared` module with a package per feature, and the same layers as packages
   (`model`, `data`, `domain`, `ui`).
 - Several modules:
