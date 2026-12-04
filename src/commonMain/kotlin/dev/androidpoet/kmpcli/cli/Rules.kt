@@ -201,6 +201,9 @@ fun projectRules(buildFiles: List<String>): String? = listOfNotNull(
 private const val ANDROID_LINT =
     "Android lint, in a module that applies the Android application or library plugin: `./gradlew :<module>:lint`"
 
+/** A screenshot test fails on every change to a screen, wanted or not; new reference images are for the wanted ones. */
+private const val NEW_GOLDENS = "If you were asked to change how a screen looks, run the matching"
+
 private val CHECK_MARKERS = listOf(
     "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck` (`ktlintFormat` fixes what it can)",
     "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck` (`spotlessApply` fixes the formatting)",
@@ -213,10 +216,18 @@ private val CHECK_MARKERS = listOf(
     "org.jetbrains.kotlinx.binary-compatibility-validator" to
         "public API: `./gradlew apiCheck`. If you were asked to change the public API, run `apiDump` and say that you did",
     "abiValidation" to
-        "public API: `./gradlew checkKotlinAbi` (`checkLegacyAbi` in older Kotlin versions). If you were asked to " +
-        "change the public API, run `updateKotlinAbi` and say that you did",
+        "public API: `./gradlew checkKotlinAbi` (`checkLegacyAbi` before the tasks were renamed). If you were asked to " +
+        "change the public API, run `updateKotlinAbi` (`updateLegacyAbi`) and say that you did",
     "org.jetbrains.kotlinx.kover" to
         "coverage: `./gradlew koverVerify`, which fails when the change takes coverage under the bound the build sets",
+    "io.github.takahirom.roborazzi" to
+        "screenshots: `./gradlew verifyRoborazziDebug` (`verifyRoborazziDesktop` for a desktop target). $NEW_GOLDENS " +
+        "`recordRoborazzi...` task and say that you did",
+    "app.cash.paparazzi" to
+        "screenshots: `./gradlew verifyPaparazziDebug`. $NEW_GOLDENS `recordPaparazziDebug` task and say that you did",
+    "com.android.compose.screenshot" to
+        "screenshots: `./gradlew validateDebugScreenshotTest`. $NEW_GOLDENS `updateDebugScreenshotTest` task and say " +
+        "that you did",
 )
 
 /**

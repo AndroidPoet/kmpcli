@@ -107,10 +107,12 @@ modifiers, component defaults, and the four opt-in rules. A project's own lint c
 
 **The project's own checks.** When the build names ktlint, Spotless, kotlinter, detekt, the
 Android Gradle plugin, the Compose Rules linter, a public API check (the binary compatibility
-validator or Kotlin's own `abiValidation`) or Kover, the rules end with the commands that run
+validator or Kotlin's own `abiValidation`), Kover or a screenshot test tool (Roborazzi,
+Paparazzi, Compose Preview Screenshot Testing), the rules end with the commands that run
 them (`./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew apiCheck`, `./gradlew koverVerify`,
 ...) and the ones that fix formatting (`ktlintFormat`, `spotlessApply`,
-`formatKotlin`). The agent is told to run those its module applies and to fix what they report,
+`formatKotlin`). Reference screenshots are recorded again only when the task was to change how a
+screen looks. The agent is told to run those its module applies and to fix what they report,
 and to use the task the project's CI runs where that has another name (`detektAll`). kmpcli does
 not run them itself.
 

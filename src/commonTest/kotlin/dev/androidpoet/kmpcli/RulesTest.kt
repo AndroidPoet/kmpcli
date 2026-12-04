@@ -3,6 +3,7 @@ package dev.androidpoet.kmpcli
 import dev.androidpoet.kmpcli.cli.COMPOSE_RULES
 import dev.androidpoet.kmpcli.cli.KMP_RULES
 import dev.androidpoet.kmpcli.cli.isKmpBuild
+import dev.androidpoet.kmpcli.cli.projectChecks
 import dev.androidpoet.kmpcli.cli.projectRules
 import dev.androidpoet.kmpcli.cli.threadRules
 import kotlin.test.Test
@@ -175,6 +176,19 @@ class RulesTest {
         val rules = threadRules(null, buildFiles)
 
         assertTrue("./gradlew koverVerify" in rules.orEmpty().substringAfter("## This project's checks", ""))
+    }
+
+    @Test
+    fun test_projectChecks_buildWithScreenshotTests_namesTheTaskThatVerifiesThem() {
+        val verifyTaskOf = mapOf(
+            "io.github.takahirom.roborazzi" to "./gradlew verifyRoborazziDebug",
+            "app.cash.paparazzi" to "./gradlew verifyPaparazziDebug",
+            "com.android.compose.screenshot" to "./gradlew validateDebugScreenshotTest",
+        )
+
+        val checks = verifyTaskOf.keys.map { plugin -> projectChecks(listOf("plugins { id(\"$plugin\") }")).orEmpty() }
+
+        verifyTaskOf.values.zip(checks).forEach { (task, section) -> assertTrue(task in section, "$task in $section") }
     }
 
     @Test
