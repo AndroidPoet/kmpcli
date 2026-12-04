@@ -79,6 +79,33 @@ build-logic/
 - Before adding a library to `commonMain`, check that it publishes every target the module
   declares. Do not add or remove a target unless you were asked to.
 
+## Kotlin
+
+- `val` and read-only collections (`List`, not `MutableList`) by default. A public API never
+  exposes a mutable type.
+- No `!!`. Model absence with a nullable type and handle it (`?:`, `?.let`), or state the
+  invariant with `requireNotNull(x) { "why it cannot be null" }`.
+- A closed set of cases is a `sealed interface` or an `enum`, and a `when` over it has no `else`:
+  a new case then fails to compile until it is handled.
+- Declarations are `private` or `internal` unless another module needs them.
+- A value is a `data class`; an id or a unit that must not be mixed up with another is a
+  `value class` (`UserId`, not `String`).
+- Time comes from a `Clock` that is passed in, never from `System.currentTimeMillis()`, so common
+  code compiles everywhere and a test can set the time.
+- No wildcard imports, no commented-out code, no `TODO()` left in a path that runs.
+- Do not silence a compiler warning or a lint finding (`@Suppress`, a baseline file, a disabled
+  rule) to get a green build. Fix the cause, or say which finding you left and why.
+
+## Platform code
+
+- Android: nothing that outlives a screen holds an `Activity` or a `View`; inject the application
+  `Context` where one is needed. A permission is declared in the manifest of the module that
+  uses it and asked for at the moment it is needed.
+- iOS: the Swift code in `iosApp` starts the shared UI and nothing more; app logic is not written
+  a second time in Swift.
+- Do not change `minSdk`, `compileSdk`, `targetSdk`, the iOS deployment target or the
+  application id unless you were asked to.
+
 ## Gradle
 
 - Every version lives in `gradle/libs.versions.toml`. Add the library there and use the

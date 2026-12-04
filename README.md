@@ -88,6 +88,11 @@ themselves.
   and convention plugins in `build-logic/`, with fixed rules for which module may depend on which.
 - *Source sets.* `commonMain` first, interfaces over `expect`/`actual` classes, no hand-wired
   hierarchy, no library that lacks one of the module's targets.
+- *Kotlin.* Read-only by default, no `!!`, sealed types with an exhaustive `when`, `internal`
+  unless another module needs it, an injected `Clock`, and no lint or warning silenced to get a
+  green build.
+- *Platform code.* No leaked `Activity`, permissions where they are used, no app logic repeated
+  in Swift, no SDK level or application id changed unasked.
 - *Gradle.* Versions in the catalog only, no version change to silence an error, convention
   plugins, the narrowest task that proves the change.
 - *Architecture, coroutines, tests.* One direction of data with a `StateFlow<UiState>`, injected

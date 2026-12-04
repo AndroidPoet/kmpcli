@@ -109,6 +109,15 @@ class RulesTest {
     }
 
     @Test
+    fun test_kmpRules_kotlinSection_forbidsSilencingLints() {
+        val kotlin = KMP_RULES.substringAfter("## Kotlin").substringBefore("## Platform code")
+
+        val forbids = "@Suppress" in kotlin && "No `!!`" in kotlin
+
+        assertTrue(forbids)
+    }
+
+    @Test
     fun test_composeRules_text_holdsEveryRule() {
         val rules = COMPOSE_RULES.lines().count { it.startsWith("- `") }
 
