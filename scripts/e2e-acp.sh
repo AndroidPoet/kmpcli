@@ -4,7 +4,7 @@ set -u
 bin=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 here=$(cd "$(dirname "$0")" && pwd)
 tmp=$(mktemp -d); tmp=$(cd "$tmp" && pwd -P)
-export KMPCLI_HOME="$tmp/home" FAKE_ACP_SESSIONS="$tmp/sessions" NO_COLOR=1 KMPCLI_NOTIFY=off
+export KMPCLI_HOME="$tmp/home" FAKE_ACP_SESSIONS="$tmp/sessions" FAKE_ACP_PREAMBLES="$tmp/preambles" NO_COLOR=1 KMPCLI_NOTIFY=off
 agent="acp:$here/fake-acp-agent.py"
 fails=0
 check() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; fails=$((fails + 1)); fi; }
@@ -34,6 +34,15 @@ check "an unknown agent is refused before anything is created" '"$bin" --agent c
 check "an agent that is not installed fails clearly" '"$bin" --agent "acp:no-such-agent-binary" hi </dev/null 2>&1 | grep -qi "no-such-agent-binary"'
 check "--model is refused for an agent that takes none" '"$bin" --agent "$agent" --model x hi </dev/null 2>&1 | grep -q "not supported"'
 check "--agent cannot change an existing thread" '"$bin" -c --agent gemini hi </dev/null 2>&1 | grep -q "for a new thread"'
+# An ACP agent has no place for instructions, so the rules come with the first prompt of a session.
+kmp="$tmp/kmp"; mkdir -p "$kmp"; echo 'plugins { kotlin("multiplatform") }' > "$kmp/build.gradle.kts"
+check "outside a Kotlin Multiplatform project an ACP agent gets no rules" '[ ! -s "$tmp/preambles" ]'
+(cd "$kmp" && "$bin" --agent "$agent" --mode full-access one.txt </dev/null >/dev/null 2>&1)
+check "in a Kotlin Multiplatform project an ACP agent gets the rules" 'grep -q "^# Building a Kotlin Multiplatform app" "$tmp/preambles"'
+(cd "$kmp" && "$bin" -c two.txt </dev/null >/dev/null 2>&1)
+check "and only once for a session" '[ "$(wc -l < "$tmp/preambles" | tr -d " ")" = "1" ] && [ -e "$kmp/two.txt" ]'
+(cd "$kmp" && KMPCLI_RULES=off "$bin" --agent "$agent" --mode full-access three.txt </dev/null >/dev/null 2>&1)
+check "KMPCLI_RULES=off leaves them out for an ACP agent too" '[ "$(wc -l < "$tmp/preambles" | tr -d " ")" = "1" ] && [ -e "$kmp/three.txt" ]'
 check "no agent is left running" '! ps -axo command | grep -v grep | grep -q "fake-acp-agent.py"'
 
 "$bin" stop --all >/dev/null 2>&1

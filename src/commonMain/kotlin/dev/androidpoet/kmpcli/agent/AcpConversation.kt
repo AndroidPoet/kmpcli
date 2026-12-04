@@ -37,6 +37,9 @@ class AcpConversation(private val spec: SessionSpec, private val agentName: Stri
     /** An earlier session is being loaded: the agent replays its history, which is already logged. */
     private var loading = false
 
+    /** The session is new and has not been given [SessionSpec.instructions] yet; a loaded one has them in its history. */
+    private var uninstructed = false
+
     /** The prompt of a turn that started before the session was ready. */
     private var queued: String? = null
 
@@ -164,6 +167,7 @@ class AcpConversation(private val spec: SessionSpec, private val agentName: Stri
                     error != null -> noSession(error)
                     else -> {
                         sessionId = if (loading) spec.resume else result?.str("sessionId")
+                        uninstructed = !loading
                         loading = false
                         if (sessionId == null) return noSession("$agentName did not open a session")
                         Step(send = listOfNotNull(queued?.takeIf { turnActive }?.let(::promptLine)).also { queued = null })
@@ -288,15 +292,18 @@ class AcpConversation(private val spec: SessionSpec, private val agentName: Stri
         promptId = ++requests
         return request(requests, "session/prompt") {
             put("sessionId", sessionId)
+            // ACP has no place for instructions, so they come before the first prompt of a session.
             putJsonArray("prompt") {
-                add(
-                    buildJsonObject {
-                        put("type", "text")
-                        put("text", prompt)
-                    },
-                )
+                spec.instructions?.takeIf { uninstructed }?.let { add(textBlock(it)) }
+                add(textBlock(prompt))
             }
+            uninstructed = false
         }
+    }
+
+    private fun textBlock(text: String): JsonObject = buildJsonObject {
+        put("type", "text")
+        put("text", text)
     }
 
     private fun Permission.answer(decision: ApprovalDecision): JsonObject = buildJsonObject {

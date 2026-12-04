@@ -8,7 +8,7 @@ written in Kotlin Multiplatform itself (no JVM, no Node).
 An agent that builds an app alone works on one thing at a time, has nothing to fall back on when
 a step goes wrong, and tends to write Android code where shared code was asked for. With kmpcli:
 
-- **Threads know how a KMP app is built.** In a Kotlin Multiplatform project every Claude Code
+- **Threads know how a KMP app is built.** In a Kotlin Multiplatform project every
   thread starts with a rule set: project structure (it asks you whether you want one module or
   several before it creates an app), what belongs in `commonMain`, the version catalog,
   architecture, coroutines, tests, and what "done" means (it compiles for every target, iOS
@@ -58,8 +58,8 @@ For an agent that has no skills, paste the output of `kmpcli skill` into its ins
 ## The rules
 
 kmpcli looks at the build files of the thread's directory and of the directories above it
-(`gradle/libs.versions.toml`, `build.gradle.kts`, `build.gradle`) and starts Claude Code with the
-rules that fit added to its instructions:
+(`gradle/libs.versions.toml`, `build.gradle.kts`, `build.gradle`) and gives the agent the
+rules that fit:
 
 | The build uses | The thread is given |
 | --- | --- |
@@ -95,8 +95,9 @@ KMPCLI_RULES=off kmpcli ...   # a thread without them
 linters report: state, parameters, emitting content, effects, annotations, naming, previews,
 modifiers, component defaults, and the four opt-in rules. A project's own lint configuration wins.
 
-Agents driven through ACP (Gemini, OpenCode) take no extra instructions yet: give them the rules
-through the project's `AGENTS.md`.
+Claude Code gets the rules added to its instructions. An agent driven through ACP (Gemini,
+OpenCode) has no place for instructions, so it gets them in front of the first prompt of a
+session; a session that is resumed already has them.
 
 ## How an agent uses it
 
@@ -309,8 +310,8 @@ does not.
 
 | Feature | State |
 | --- | --- |
-| KMP and Compose rules given to every Claude Code thread in such a project | done |
-| Rules for ACP agents, project checks (`compile every target`) run by kmpcli itself | next |
+| KMP and Compose rules given to every thread in such a project, whatever the agent | done |
+| Project checks (`compile every target`) run by kmpcli itself | next |
 | Threads, streaming, approvals, permission modes, interrupt, resume | done |
 | Worktree per thread, turn diffs, checkpoint rollback, commit, push, pull request | done (GitHub through `gh`) |
 | OpenCode, Gemini and any other ACP agent | done (through ACP) |

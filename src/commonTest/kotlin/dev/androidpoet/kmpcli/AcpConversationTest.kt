@@ -14,7 +14,9 @@ import dev.androidpoet.kmpcli.model.Usage
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -40,8 +42,11 @@ private fun chunk(text: String, kind: String = "agent_message_chunk") =
 private fun selected(option: String) = json("""{"jsonrpc":"2.0","id":7,"result":{"outcome":{"outcome":"selected","optionId":"$option"}}}""")
 
 class AcpConversationTest {
-    private fun conversation(mode: PermissionMode = PermissionMode.Supervised, resume: String? = null) =
-        AcpConversation(SessionSpec(mode, resume = resume, cwd = "/work"), "agent")
+    private fun conversation(mode: PermissionMode = PermissionMode.Supervised, resume: String? = null, instructions: String? = null) =
+        AcpConversation(SessionSpec(mode, resume = resume, cwd = "/work", instructions = instructions), "agent")
+
+    private fun texts(line: JsonObject): List<String> =
+        line.getValue("params").jsonObject.getValue("prompt").jsonArray.map { it.jsonObject.getValue("text").jsonPrimitive.content }
 
     /** A conversation whose session is open and whose first turn has been sent. */
     private fun prompted(mode: PermissionMode = PermissionMode.Supervised): AcpConversation = conversation(mode).also {
@@ -87,6 +92,33 @@ class AcpConversationTest {
             opened.send.single(),
         )
         assertEquals("s1", conversation.sessionId)
+    }
+
+    @Test
+    fun test_prompt_inANewSessionWithInstructions_carriesThemOnce() {
+        val conversation = conversation(instructions = "the rules")
+        conversation.open()
+        conversation.onCommand(AgentCommand.Prompt("go"))
+        conversation.onLine(json(INITIALIZED))
+
+        val first = conversation.onLine(json(SESSION))
+        conversation.onLine(json("""{"jsonrpc":"2.0","id":3,"result":{"stopReason":"end_turn"}}"""))
+        val second = conversation.onCommand(AgentCommand.Prompt("again"))
+
+        assertEquals(listOf("the rules", "go"), texts(first.send.single()))
+        assertEquals(listOf("again"), texts(second.send.single()))
+    }
+
+    @Test
+    fun test_prompt_inALoadedSessionWithInstructions_leavesThemOut() {
+        val conversation = conversation(resume = "old", instructions = "the rules")
+        conversation.open()
+        conversation.onCommand(AgentCommand.Prompt("go"))
+        conversation.onLine(json(INITIALIZED))
+
+        val loaded = conversation.onLine(json("""{"jsonrpc":"2.0","id":2,"result":null}"""))
+
+        assertEquals(listOf("go"), texts(loaded.send.single()))
     }
 
     @Test

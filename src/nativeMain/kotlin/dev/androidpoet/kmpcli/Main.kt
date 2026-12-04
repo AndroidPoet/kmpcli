@@ -40,7 +40,7 @@ import platform.posix.stderr
 import kotlin.random.Random
 import kotlin.system.exitProcess
 
-internal const val VERSION = "0.4.0"
+internal const val VERSION = "0.5.0"
 
 /** Lines that arrive this soon after one another were pasted together, not typed. */
 private const val PASTE_WAIT_MILLIS = 30
