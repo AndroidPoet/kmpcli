@@ -1,0 +1,23 @@
+# What Kotlin's platform.posix leaves out on macOS: posix_spawn, the process environment, the
+# executable's path, and the address of a Unix socket.
+headers = spawn.h crt_externs.h mach-o/dyld.h sys/socket.h sys/un.h string.h
+package = dev.androidpoet.kmpcli.spawn
+---
+static inline char **kmpcli_environ(void) { return *_NSGetEnviron(); }
+static inline int kmpcli_executable(char *buffer, uint32_t *size) { return _NSGetExecutablePath(buffer, size); }
+
+static inline struct sockaddr_un kmpcli_unix_address(const char *path) {
+    struct sockaddr_un address;
+    memset(&address, 0, sizeof address);
+    address.sun_family = AF_UNIX;
+    strncpy(address.sun_path, path, sizeof address.sun_path - 1);
+    return address;
+}
+static inline int kmpcli_unix_bind(int fd, const char *path) {
+    struct sockaddr_un address = kmpcli_unix_address(path);
+    return bind(fd, (struct sockaddr *)&address, sizeof address);
+}
+static inline int kmpcli_unix_connect(int fd, const char *path) {
+    struct sockaddr_un address = kmpcli_unix_address(path);
+    return connect(fd, (struct sockaddr *)&address, sizeof address);
+}

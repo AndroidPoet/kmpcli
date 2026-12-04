@@ -1,0 +1,53 @@
+#!/bin/sh
+# End-to-end check of the interactive prompt, typed on a pseudo-terminal, against a scripted agent.
+# Usage: scripts/e2e-prompt.sh <kmpcli binary>
+set -u
+bin=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+here=$(cd "$(dirname "$0")" && pwd)
+tmp=$(mktemp -d /tmp/kmpcli-e2e.XXXXXX); tmp=$(cd "$tmp" && pwd -P)
+# The agent's command lines are kept, to see what each of its processes was started with.
+printf '#!/bin/sh\necho "$@" >> "%s/started"\nexec "%s/fake-edit-agent.sh" "$@"\n' "$tmp" "$here" > "$tmp/agent"
+chmod +x "$tmp/agent"
+export KMPCLI_HOME="$tmp/home" KMPCLI_AGENT="$tmp/agent" NO_COLOR=1 KMPCLI_NOTIFY=off
+fails=0
+check() { if eval "$2"; then echo "ok    $1"; else echo "FAIL  $1"; fails=$((fails + 1)); fi; }
+
+mkdir "$tmp/work"; cd "$tmp/work"
+# A prompt is typed when the one before it is done; a command, when its answer is on screen.
+screen=$(python3 "$here/pty-session.py" "$bin" \
+    '› ' 'echo pasted > one\necho too > two\n' \
+    'done' 'echo continued; \\n' \
+    '… ' 'echo more\n' \
+    'done' '/src/Main.kt has a bug\n' \
+    'done' '/tmp is full\n' \
+    'done' '/dif\n' \
+    'unknown command' '/help\n' \
+    'before the last turn' '/undo 2\n' \
+    'nothing after it' '/mode fast\n' \
+    'is not a mode' '/mode full-access\necho never > sent\n' \
+    'nothing was sent' '/model\n' \
+    'model is' '/model opus\n' \
+    'model opus' 'true\n' \
+    'done' '/quit\n')
+status=$?
+shown=$("$bin" show)
+
+check "the session ended by itself" '[ "$status" = 0 ] && echo "$screen" | grep -q "/quit"'
+check "lines pasted together are one prompt" 'echo "$shown" | grep -A1 "^› echo pasted > one$" | grep -q "^echo too > two$"'
+check "a line ending with a backslash goes on in the next" 'echo "$shown" | grep -A1 "^› echo continued;$" | grep -q "^echo more$"'
+check "and the next line is asked for" 'echo "$screen" | grep -q "… "'
+check "a line that starts with a path is a prompt" 'echo "$shown" | grep -q "^› /src/Main.kt has a bug$"'
+check "and so is one whose first word is a directory that exists" 'echo "$shown" | grep -q "^› /tmp is full$"'
+check "a mistyped command is not sent to the agent" 'echo "$screen" | grep -q "unknown command /dif" && ! echo "$shown" | grep -q "^› /dif"'
+check "/help lists the commands and is not sent" 'echo "$screen" | grep -q "^/undo  *put the files back" && ! echo "$shown" | grep -q "^› /help"'
+check "a command that takes nothing says so when given something" 'echo "$screen" | grep -q "^/undo takes nothing after it" && ! echo "$shown" | grep -q "^› /undo"'
+check "a mode that does not exist is named" 'echo "$screen" | grep -q "^fast is not a mode; choose one of: supervised, auto-edit, full-access"'
+check "a command pasted with more lines is not run and not sent" 'echo "$screen" | grep -q "a command takes one line, and 2 came together" && ! echo "$shown" | grep -q "never" && [ ! -e sent ]'
+check "five prompts made five turns" '[ "$(echo "$shown" | grep -c "^ran it$")" = "5" ]'
+check "/model shows the model" 'echo "$screen" | grep -q "model is the agent.s default"'
+check "/model starts the agent again with the new model" '[ "$(grep -c stream-json "$tmp/started")" = "2" ] && tail -1 "$tmp/started" | grep -q -- "--model opus"'
+check "and it goes on with the same conversation" 'tail -1 "$tmp/started" | grep -q -- "--resume fake-session"'
+
+"$bin" stop --all >/dev/null 2>&1
+rm -rf "$tmp"
+[ "$fails" = 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }

@@ -1,0 +1,214 @@
+# kmpcli
+
+Run coding-agent threads from the terminal: a small [t3code](https://github.com/pingdotgg/t3code)-style
+tool written in Kotlin Multiplatform and compiled to one native binary (no JVM, no Node).
+
+A thread is a conversation with an agent, bound to the directory it was started in. kmpcli starts
+the agent itself, speaks its protocol, prints the stream as it arrives, asks you before edits and
+commands, and keeps every thread on disk so it can be continued later. Threads run in a background
+service, so several can work at once and a turn goes on when its terminal is closed.
+
+## Install
+
+macOS on Apple silicon. Needs JDK 17+ for the build, the Xcode command line tools, and
+[Claude Code](https://claude.com/claude-code) (`claude`) on `PATH`, logged in.
+
+```
+git clone https://github.com/AndroidPoet/kmpcli && cd kmpcli
+./gradlew install             # builds the release binary and copies it to ~/.local/bin/kmpcli
+kmpcli --version
+```
+
+kmpcli has no account and no key of its own: it runs the agent you already have, with the login
+that agent already has.
+
+## Quick start
+
+```
+$ cd my-project
+$ kmpcli "add a test for the date parser"
+  allow edit src/test/DateParserTest.kt ?
+  [y] allow  [a] allow for this session  [n] deny › y
+Added `DateParserTest` with three cases.
+done · 41.2k in · 310 out · $0.21
+changed 1 file +38 -0
+
+› /diff
+› /undo
+› /quit
+```
+
+The `$` on the `done` line is the agent's own estimate at API prices. With a subscription login
+nothing is charged for it; the turn counts against the subscription's usage.
+
+## Commands
+
+```
+kmpcli                        start a thread here and wait for a prompt and wait for a prompt
+kmpcli "fix the failing test" start a thread with a prompt, then stay open
+kmpcli -c                     continue the latest thread of this directory
+kmpcli -r 59c7 "and the docs" resume a thread by id prefix
+kmpcli -d "run the tests"     run the prompt in the background and return at once
+kmpcli skill                  print a skill file that teaches another agent to use kmpcli
+kmpcli ls [--all] [--json]    list threads; running ones are marked; --json is for scripts and agents
+kmpcli stop <id> | --all      stop a running turn, or every thread and the background service
+kmpcli show [id]              print a transcript
+kmpcli rm <id> [--force]      delete a thread and its worktree
+kmpcli -w "try the rewrite"   new thread in its own git worktree and branch (kmpcli/<id>)
+kmpcli diff [id] [--turn N]   what the thread changed, or what one turn changed
+kmpcli undo [id] [--turn N]   put the files back as they were before a turn
+kmpcli commit [id] [-m msg]   commit; without -m the message is written for you
+kmpcli pr [id]                commit, push, and open a pull request with gh
+echo "summarise this repo" | kmpcli     one prompt, then exit (approvals are denied)
+```
+
+`--mode supervised | auto-edit | full-access` sets how much the agent may do without asking
+(default `supervised`); `--model <name>` picks the model. While a turn runs, Ctrl-C interrupts it.
+In a terminal the agent's Markdown is styled as it streams: headings and `**bold**` are bold, inline
+code is coloured, fenced code is left as written. Piped output is the agent's text unchanged.
+
+At the prompt: `/help`, `/mode <mode>`, `/model <name>` (from the next turn on), `/diff`, `/undo`, `/quit`, Ctrl-D. A prompt can have several lines: end a
+line with `\` to continue on the next, or paste them all at once. A command takes one line: a
+paste of several lines that starts with one is not sent. A line that starts with a path is a
+prompt, `/tmp is full` included.
+
+## Agents
+
+Claude Code is the default. `--agent` picks another one for a new thread; the thread keeps it.
+
+```
+kmpcli --agent gemini "..."                 Gemini CLI (`gemini --acp`)
+kmpcli --agent opencode "..."               OpenCode (`opencode acp`)
+kmpcli --agent "acp:goose acp" "..."        any other agent that speaks ACP, by its command line
+```
+
+Everything but Claude Code is driven through the [Agent Client Protocol](https://agentclientprotocol.com).
+An ACP agent asks before it acts and kmpcli answers, so the permission modes work the same for
+every agent, and `/mode` takes effect at once. A thread is resumed in a new process only if the
+agent can reload sessions; otherwise kmpcli says so and starts a new conversation. `--model` works
+for Claude Code and Gemini CLI.
+
+## Background service
+
+The first command starts a service (`kmpcli internal-service`) that owns every agent process and
+every thread log; it exits by itself a few seconds after nothing is open or running. A terminal
+only attaches to a thread: it sends what you type and prints what the thread does.
+
+- Ctrl-\ or closing the terminal leaves a running turn running. `kmpcli -r <id>` attaches again and
+  shows the turn from its prompt on; with piped input it waits for the turn and exits with its result.
+- `kmpcli -d` starts a turn without attaching, so one terminal can start several threads.
+- A thread that finishes, fails or needs an approval while no terminal shows it tells you with a
+  macOS notification. `KMPCLI_NOTIFY=off` turns that off; `KMPCLI_NOTIFY=<program>` runs the program
+  instead, with the thread's id, `finished`, `failed` or `needs_approval`, and the thread's title.
+- `kmpcli ls` marks threads as `[running]`, `[needs approval]` or `[open]`. A turn that needs an
+  approval waits until a terminal attaches and answers; with two terminals on one thread, the
+  first answer counts.
+- An agent is started with the environment of the terminal that attached last, not the service's,
+  so `PATH`, API keys and per-directory settings are the ones you see in that shell.
+- An agent process is kept only while its thread is open in a terminal or running a turn.
+- A turn started without a person (piped input) belongs to that kmpcli process: if the process is
+  killed, the turn is stopped. `-d` is the way to start one that stays.
+- `kmpcli stop <id>` asks the agent to stop and ends its process only if the turn is still running
+  two seconds later, so a thread that stops when asked keeps its process. A second Ctrl-C does not wait.
+- A second small process (`kmpcli internal-guard`) stops the agents if the service is killed or crashes.
+- The socket is made for your user only, and the service turns away a connection from any other
+  user. The environment a terminal sends stays in the service's memory and is never written to disk.
+- The working tree is checkpointed by a separate short-lived process, so git being slow in one
+  large repository does not hold up the other threads. A turn's `done` line appears when the agent
+  finishes; `changed N files` follows when the checkpoint is ready.
+- A newer kmpcli replaces an older service if that service has no thread open, and otherwise says so.
+
+In a git repository every turn is checkpointed: the whole working tree, untracked files included,
+is committed through a private index to a hidden ref (`refs/kmpcli/<thread>/…`). Your index, HEAD
+and branch never move. `diff` and `undo` read those checkpoints, and an undo is itself
+checkpointed, so it can be taken back. Undo restores files only; the agent still remembers the turn.
+
+## Environment
+
+| Variable | What it does |
+| --- | --- |
+| `KMPCLI_HOME` | where threads and the service's socket live (default `~/.kmpcli`) |
+| `KMPCLI_NOTIFY` | `off` for no notifications, or a program to run instead of the macOS one |
+| `KMPCLI_AGENT` | a program to run in place of `claude`; the tests use it for a scripted agent |
+| `NO_COLOR` | plain output, no styling |
+
+## Build
+
+```
+scripts/check.sh                            # everything below plus ktlint (.editorconfig); run before a commit
+./gradlew macosArm64Test                    # unit tests; compiler warnings fail the build
+scripts/e2e-git.sh <binary>                 # git features, end to end, with a scripted agent
+scripts/e2e-acp.sh <binary>                 # ACP agents, end to end, with a scripted one
+scripts/e2e-service.sh <binary>             # background turns, attaching, stopping, several threads
+scripts/e2e-prompt.sh <binary>              # the interactive prompt, typed on a pseudo-terminal (needs python3)
+./gradlew linkReleaseExecutableMacosArm64   # build/bin/macosArm64/releaseExecutable/kmpcli.kexe
+./gradlew install                           # copies it to ~/.local/bin/kmpcli
+```
+
+## Layout
+
+- `src/commonMain` — pure Kotlin, no I/O: the event model, one conversation state machine per
+  protocol (Claude Code's stream-json, and ACP), the agent table, the terminal renderer, argument
+  parsing, and the messages a terminal and the service exchange (`service/Protocol.kt`).
+- `src/nativeMain` — POSIX: the service's loop (`Service.kt`), one thread inside it (`ThreadRun.kt`),
+  the terminal's side (`Client.kt`), the agent child process, sockets, files and signals.
+- `src/nativeInterop/cinterop/spawn.def` — what Kotlin's `platform.posix` omits on macOS:
+  `posix_spawn`, the executable's path, Unix socket addresses.
+
+Threads live in `~/.kmpcli` (`KMPCLI_HOME` overrides it): `threads.json` is the index and
+`threads/<id>.jsonl` is one thread's append-only event log. The service listens on `service.sock`
+there (one JSON object per line), holds `service.lock` while it runs, and writes its errors to
+`service.log`.
+`KMPCLI_AGENT` replaces the `claude`
+program, which the tests use to run a scripted agent; `scripts/fake-acp-agent.py` is the scripted
+ACP agent.
+
+## Status
+
+Verified against Claude Code 2.1.334 on macOS arm64: streaming, approve and deny, interrupt,
+several turns in one process, `/mode`, resuming after a restart, and turn checkpoints.
+The git features are verified end to end with a scripted agent (`scripts/e2e-git.sh`), except the
+last step of `kmpcli pr`: the push is checked against a local remote, `gh pr create` has not been
+run against a real host.
+
+The background service is verified with scripted agents (`scripts/e2e-service.sh`): background
+turns, attaching to a running turn, two threads at once, stop, a pending approval, a killed
+script's turn being stopped, the service exiting by itself, and after `kill -9` of the service its
+agents being stopped and a new service taking over. Leaving with Ctrl-\, attaching again,
+Ctrl-C once and twice, answering an approval, and an approval answered from a second terminal
+were checked by hand in a terminal, and a background edit with attach was run against Claude Code.
+Not verified: a service left over from a real older release (only a stand-in was used), and many
+threads at once beyond two.
+
+ACP is verified with a scripted agent (`scripts/e2e-acp.sh`) and against a real one, Claude through
+`npx @agentclientprotocol/claude-agent-acp` 0.114.0: approve, the three modes, interrupt, resume in
+a new process, checkpoints. Gemini CLI 0.47.0 was only taken as far as its login error, which
+kmpcli reports as the failed turn; OpenCode has not been run. Version 0.23.1 of the Claude adapter
+answers the first prompt after an interrupt with an empty turn; that is the adapter, and 0.114.0
+does not.
+
+## Compared with t3code
+
+t3code is a server with web, desktop and phone clients. kmpcli is the terminal equivalent of its
+core, built in milestones:
+
+| t3code | kmpcli |
+| --- | --- |
+| Threads, streaming, approvals, permission modes, interrupt, resume | done |
+| Worktree per thread, turn diffs, checkpoint rollback, commit, push, pull request | done (GitHub through `gh`) |
+| OpenCode, Gemini and any other ACP agent | done (through ACP) |
+| Codex and Cursor natively | next (both have ACP adapters that work today with `acp:`) |
+| Model switch inside a thread | done (`/model`, from the next turn on) |
+| Auto permission mode, agent hand-off | next |
+| Markdown rendering, multi-line prompts | done (headings, bold and code; lists and links are left as text) |
+| Attachments | next |
+| Background service, several threads at once, turns that outlive the terminal | done |
+| Notifications when a thread finishes or needs you | done |
+| PR watching, activity log | next |
+| Other source-control hosts, issues, Linear, Jira | later |
+| Remote access, phone and web clients, MCP server for outside agents | later: the service listens on a local socket only |
+| Sidebar, diff viewer, built-in browser and terminal, voice input | not planned: these are GUI |
+
+## License
+
+Apache-2.0; see [LICENSE](LICENSE).
