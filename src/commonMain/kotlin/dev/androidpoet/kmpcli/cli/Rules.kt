@@ -203,6 +203,7 @@ private const val ANDROID_LINT =
 private val CHECK_MARKERS = listOf(
     "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck` (`ktlintFormat` fixes what it can)",
     "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck` (`spotlessApply` fixes the formatting)",
+    "org.jmailen.kotlinter" to "kotlinter: `./gradlew lintKotlin` (`formatKotlin` fixes what it can)",
     "io.gitlab.arturbosch.detekt" to "detekt: `./gradlew detekt`",
     "dev.detekt" to "detekt: `./gradlew detekt`",
     "com.android.application" to ANDROID_LINT,

@@ -133,6 +133,20 @@ class RulesTest {
     }
 
     @Test
+    fun test_threadRules_kmpProjectWithKotlinter_namesLintKotlin() {
+        val buildFiles = listOf(
+            """
+            kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform" }
+            kotlinter = { id = "org.jmailen.kotlinter", version.ref = "kotlinter" }
+            """.trimIndent(),
+        )
+
+        val rules = threadRules(null, buildFiles)
+
+        assertTrue("./gradlew lintKotlin" in rules.orEmpty().substringAfter("## This project's checks", ""))
+    }
+
+    @Test
     fun test_threadRules_kmpProjectWithNoLinter_hasNoChecksSection() {
         val buildFiles = listOf("""plugins { kotlin("multiplatform") }""")
 
