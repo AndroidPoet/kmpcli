@@ -5,6 +5,7 @@ package dev.androidpoet.kmpcli
 import dev.androidpoet.kmpcli.agent.AGENT_NAMES
 import dev.androidpoet.kmpcli.agent.DEFAULT_AGENT
 import dev.androidpoet.kmpcli.agent.agentNamed
+import dev.androidpoet.kmpcli.cli.COMPOSE_RULES
 import dev.androidpoet.kmpcli.cli.Invocation
 import dev.androidpoet.kmpcli.cli.KMP_RULES
 import dev.androidpoet.kmpcli.cli.SKILL
@@ -67,7 +68,7 @@ private fun run(invocation: Invocation): Int {
     when (invocation) {
         Invocation.Help -> println(USAGE)
         Invocation.Skill -> println(SKILL)
-        Invocation.Rules -> println(KMP_RULES)
+        Invocation.Rules -> println(KMP_RULES + "\n\n" + COMPOSE_RULES)
         Invocation.Version -> println("kmpcli $VERSION")
         is Invocation.Invalid -> {
             fprintf(stderr, "kmpcli: %s\nTry `kmpcli --help`.\n", invocation.message)

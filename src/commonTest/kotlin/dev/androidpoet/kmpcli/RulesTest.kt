@@ -1,7 +1,9 @@
 package dev.androidpoet.kmpcli
 
+import dev.androidpoet.kmpcli.cli.COMPOSE_RULES
 import dev.androidpoet.kmpcli.cli.KMP_RULES
 import dev.androidpoet.kmpcli.cli.isKmpBuild
+import dev.androidpoet.kmpcli.cli.projectRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -35,8 +37,59 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectRules_kmpWithoutCompose_givesTheKmpRulesOnly() {
+        val buildFiles = listOf("""plugins { kotlin("multiplatform") }""")
+
+        val rules = projectRules(buildFiles)
+
+        assertEquals(KMP_RULES, rules)
+    }
+
+    @Test
+    fun test_projectRules_kmpWithCompose_givesBothKmpFirst() {
+        val buildFiles = listOf("""plugins { kotlin("multiplatform") }""", """compose = { id = "org.jetbrains.compose" }""")
+
+        val rules = projectRules(buildFiles)
+
+        assertEquals(KMP_RULES + "\n\n" + COMPOSE_RULES, rules)
+    }
+
+    @Test
+    fun test_projectRules_androidComposeApp_givesTheComposeRulesOnly() {
+        val buildFiles = listOf("""implementation("androidx.compose.material3:material3")""")
+
+        val rules = projectRules(buildFiles)
+
+        assertEquals(COMPOSE_RULES, rules)
+    }
+
+    @Test
+    fun test_projectRules_neither_givesNothing() {
+        val buildFiles = listOf("""plugins { id("java-library") }""")
+
+        val rules = projectRules(buildFiles)
+
+        assertEquals(null, rules)
+    }
+
+    @Test
+    fun test_kmpRules_newApp_tellsTheAgentToAskAboutModules() {
+        val structure = KMP_RULES.substringAfter("## Project structure").substringBefore("## Source sets")
+
+        assertTrue("ask the user before you create anything" in structure)
+        assertTrue("<name>/api/" in structure && "<name>/impl/" in structure)
+    }
+
+    @Test
+    fun test_composeRules_text_holdsEveryRule() {
+        val rules = COMPOSE_RULES.lines().count { it.startsWith("- `") }
+
+        assertEquals(43, rules)
+    }
+
+    @Test
     fun test_rules_text_fitsTheWidthOfTheProject() {
-        val longest = KMP_RULES.lines().maxOf { it.length }
+        val longest = (KMP_RULES + "\n" + COMPOSE_RULES).lines().maxOf { it.length }
 
         assertTrue(longest <= 100, "longest line is $longest")
     }

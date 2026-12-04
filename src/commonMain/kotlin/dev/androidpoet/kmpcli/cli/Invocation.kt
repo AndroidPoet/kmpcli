@@ -21,6 +21,7 @@ Usage:
   kmpcli pr [id]                commit, push and open a pull request with gh
   kmpcli skill                  print a skill file that teaches another agent to use kmpcli
   kmpcli rules                  print the rules for building a Kotlin Multiplatform app
+                                and for writing Compose code
 
 Options:
   --mode <mode>    supervised (ask before edits and commands, the default),
@@ -49,8 +50,8 @@ notification when it finishes or needs an approval; KMPCLI_NOTIFY=off turns that
 
 In a git repository every turn is checkpointed, which is what diff and undo use.
 
-In a Kotlin Multiplatform project Claude Code is given the rules that `kmpcli rules`
-prints, with every thread; KMPCLI_RULES=off turns that off."""
+In a Kotlin Multiplatform or Compose project Claude Code is given the matching rules
+that `kmpcli rules` prints, with every thread; KMPCLI_RULES=off turns that off."""
 
 /** Words kmpcli starts itself with; they are not for people. */
 const val SERVICE_COMMAND = "internal-service"
@@ -115,7 +116,7 @@ sealed interface Invocation {
     /** Print the instructions for other agents. */
     data object Skill : Invocation
 
-    /** Print the rules for building a Kotlin Multiplatform app. */
+    /** Print the rules for building a Kotlin Multiplatform app and for writing Compose code. */
     data object Rules : Invocation
 
     data object Version : Invocation

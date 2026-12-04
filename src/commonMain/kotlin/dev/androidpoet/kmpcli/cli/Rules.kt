@@ -1,7 +1,7 @@
 package dev.androidpoet.kmpcli.cli
 
 /**
- * What `kmpcli rules` prints, and what an agent is given when its thread works in a Kotlin
+ * The first half of what `kmpcli rules` prints, and what an agent is given when its thread works in a Kotlin
  * Multiplatform project: how to build such an app so that it compiles on every target and reads
  * like the rest of the project. Short on purpose, because the agent reads it in every thread.
  */
@@ -16,6 +16,54 @@ none, follow these.
 - Read `settings.gradle.kts`, `gradle/libs.versions.toml` and the build file of the module you
   will change. They say which targets exist, which libraries are there, and how modules are named.
 - Look at one finished feature next to yours and copy its structure, naming and test style.
+
+## Project structure
+
+- An existing project keeps the structure it has. Do not split or merge modules unasked.
+- For a new app, or a project that has no feature yet, ask the user before you create anything:
+  one shared module, or several modules? Wait for the answer; do not pick for them. One module
+  suits a small app or a prototype; several suit an app with many features or more than one
+  developer, at the price of more build files.
+- One module: a `shared` module with a package per feature, and the same layers as packages
+  (`model`, `data`, `domain`, `ui`).
+- Several modules:
+
+```
+app/
+  shared/          the app itself in common code: navigation host, dependency graph, App()
+  androidApp/      one thin entry point per platform; no logic
+  desktopApp/
+  webApp/
+iosApp/            the Xcode project that embeds app/shared
+core/
+  model/           plain data classes, no dependencies
+  common/          dispatchers, result types, small utilities
+  network/         HTTP client and remote data sources
+  database/        local database and its DAOs
+  datastore/       key-value preferences
+  data/            repositories: interfaces and their implementations
+  domain/          use cases that combine repositories
+  navigation/      navigation keys and the navigator shared by features
+  designsystem/    theme, colours, type, base components; knows no model
+  ui/              composables that show model types, reused by features
+  testing/         fakes and test rules for the other modules
+feature/
+  <name>/api/      the feature's navigation key and nothing else
+  <name>/impl/     its screen, ViewModel, UiState and entry provider
+build-logic/
+  convention/      one convention plugin per kind of module
+```
+
+- Add only the core modules the app needs now; an empty module is noise.
+- A feature's `impl` depends on core modules and on the `api` of other features, never on
+  another `impl`. Core modules never depend on a feature. `app/shared` is the only module that
+  sees every `impl`.
+- `model` depends on nothing; `data` depends on `network`, `database` and `datastore`; `domain`
+  depends on `data`; features depend on `domain`, `data`, `ui` and `designsystem`.
+- A module's build file applies a convention plugin (library, Compose library, feature api,
+  feature impl, application) and lists its dependencies; targets and compiler options are set in
+  the convention plugin only.
+- Name modules with type-safe project accessors (`projects.core.data`).
 
 ## Source sets
 
@@ -67,7 +115,8 @@ fun Avatar(
   not in composition.
 - Text, images and fonts come from Compose Multiplatform resources (`Res.string.title`), not from
   hard-coded strings or Android `R`.
-- Use Material 3. Previews are `private`.
+- Previews are `private`.
+- When the project uses Compose, the full list of Compose rules follows this text.
 
 ## Architecture
 
@@ -104,5 +153,19 @@ private val KMP_MARKERS = listOf("org.jetbrains.kotlin.multiplatform", "kotlin(\
 /** Whether a Gradle build file or version catalog with this [text] belongs to a Kotlin Multiplatform build. */
 fun isKmpBuild(text: String): Boolean = KMP_MARKERS.any { it in text }
 
-/** The files, relative to a directory, that say whether a Kotlin Multiplatform build lives there. */
-val KMP_BUILD_FILES = listOf("gradle/libs.versions.toml", "build.gradle.kts", "build.gradle")
+private val COMPOSE_MARKERS = listOf("org.jetbrains.compose", "androidx.compose", "org.jetbrains.kotlin.plugin.compose")
+
+/** Whether a Gradle build file or version catalog with this [text] belongs to a build that uses Compose. */
+fun isComposeBuild(text: String): Boolean = COMPOSE_MARKERS.any { it in text }
+
+/**
+ * The rules for an agent whose thread works in a project with these [buildFiles] (their text),
+ * or null when the project is neither Kotlin Multiplatform nor Compose.
+ */
+fun projectRules(buildFiles: List<String>): String? = listOfNotNull(
+    KMP_RULES.takeIf { buildFiles.any(::isKmpBuild) },
+    COMPOSE_RULES.takeIf { buildFiles.any(::isComposeBuild) },
+).takeIf { it.isNotEmpty() }?.joinToString("\n\n")
+
+/** The files, relative to a directory, that say what kind of build lives there. */
+val BUILD_FILES = listOf("gradle/libs.versions.toml", "build.gradle.kts", "build.gradle")

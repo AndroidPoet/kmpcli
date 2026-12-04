@@ -54,9 +54,9 @@ up front), `open`, or `closed`. A background turn is over when its state is no l
 
 ## Kotlin Multiplatform projects
 
-    kmpcli rules              the rules for building a Kotlin Multiplatform app
+    kmpcli rules              the rules for building a Kotlin Multiplatform app and for Compose code
 
-In a Kotlin Multiplatform project a Claude Code thread is given these rules by itself. Read them
+In a Kotlin Multiplatform or Compose project a Claude Code thread is given these rules by itself. Read them
 once yourself before you write prompts for such a project, and name in each prompt the module
 and the Gradle task that proves the work.
 

@@ -53,10 +53,14 @@ check "outside a Kotlin Multiplatform project the agent gets no rules" '! grep -
 mkdir -p "$tmp/kmp/shared"; echo 'plugins { kotlin("multiplatform") }' > "$tmp/kmp/build.gradle.kts"
 (cd "$tmp/kmp/shared" && echo true | "$bin" >/dev/null 2>&1)
 check "inside one, also from a module's directory, it gets them" 'grep -q -- "--append-system-prompt # Building a Kotlin Multiplatform app" "$tmp/started"'
+check "without Compose in the build it gets no Compose rules" '! grep -q "^# Writing Compose code" "$tmp/started"'
+echo 'plugins { id("org.jetbrains.compose") }' > "$tmp/kmp/shared/build.gradle.kts"
+(cd "$tmp/kmp/shared" && echo true | "$bin" >/dev/null 2>&1)
+check "with Compose it gets every Compose rule too" 'grep -q "^# Writing Compose code" "$tmp/started" && grep -q "ModifierComposed" "$tmp/started"'
 : > "$tmp/started"
 (cd "$tmp/kmp" && echo true | KMPCLI_RULES=off "$bin" >/dev/null 2>&1)
 check "KMPCLI_RULES=off leaves them out" '[ -s "$tmp/started" ] && ! grep -q -- "--append-system-prompt" "$tmp/started"'
-check "kmpcli rules prints them" '"$bin" rules | grep -q "^## Done means"'
+check "kmpcli rules prints both rule sets" '"$bin" rules | grep -q "^## Done means" && "$bin" rules | grep -q "DefaultsVisibility"'
 
 "$bin" stop --all >/dev/null 2>&1
 rm -rf "$tmp"
