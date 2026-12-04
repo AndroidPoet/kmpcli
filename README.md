@@ -109,8 +109,9 @@ modifiers, component defaults, and the four opt-in rules. A project's own lint c
 Android Gradle plugin, the Compose Rules linter or the binary compatibility validator, the rules
 end with the commands that run them (`./gradlew detekt`, `./gradlew ktlintCheck`,
 `./gradlew apiCheck`, ...) and the ones that fix formatting (`ktlintFormat`, `spotlessApply`,
-`formatKotlin`). The agent is told to run those its module applies and to fix what they report.
-kmpcli does not run them itself.
+`formatKotlin`). The agent is told to run those its module applies and to fix what they report,
+and to use the task the project's CI runs where that has another name (`detektAll`). kmpcli does
+not run them itself.
 
 Claude Code gets the rules added to its instructions. An agent driven through ACP (Gemini,
 OpenCode) has no place for instructions, so it gets them in front of the first prompt of a

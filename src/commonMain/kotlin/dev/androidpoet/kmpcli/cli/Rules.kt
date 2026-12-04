@@ -174,7 +174,8 @@ fun Avatar(
 
 - The module compiles for every target it declares, not only the one you looked at. On macOS,
   compile iOS too: `./gradlew :<module>:compileKotlinIosSimulatorArm64`.
-- Its tests pass, and the project's linters (ktlint, detekt) pass if the project has them.
+- Its tests pass, and so do the checks the project runs in CI. Its CI configuration
+  (`.github/workflows`, `.circleci`) names the tasks; run those for the module you changed.
 - You say which commands you ran and what they printed. If you could not run one, say so.
 """.trim()
 
@@ -222,7 +223,8 @@ fun projectChecks(buildFiles: List<String>): String? {
     val checks = CHECK_MARKERS.filter { (marker, _) -> buildFiles.any { marker in it } }.map { it.second }.distinct()
     if (checks.isEmpty()) return null
     return "## This project's checks\n\nThe build names these. Run each one that the module you changed applies, " +
-        "and fix what it\nreports, before you say the work is done:\n\n" + checks.joinToString("\n") { "- $it" }
+        "and fix what it\nreports, before you say the work is done. Where CI runs one under another task name\n" +
+        "(`detektAll`), run the task CI runs:\n\n" + checks.joinToString("\n") { "- $it" }
 }
 
 /**

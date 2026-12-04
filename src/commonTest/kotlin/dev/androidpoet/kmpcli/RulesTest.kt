@@ -119,6 +119,23 @@ class RulesTest {
     }
 
     @Test
+    fun test_threadRules_kmpProjectWithALinter_prefersTheTaskCiRuns() {
+        val buildFiles = listOf("""plugins { kotlin("multiplatform"); id("io.gitlab.arturbosch.detekt") }""")
+
+        val rules = threadRules(null, buildFiles)
+
+        val checks = rules.orEmpty().substringAfter("## This project's checks", "")
+        assertTrue("run the task CI runs" in checks)
+    }
+
+    @Test
+    fun test_kmpRules_doneMeans_pointsAtTheCiConfiguration() {
+        val done = KMP_RULES.substringAfter("## Done means")
+
+        assertTrue(".github/workflows" in done)
+    }
+
+    @Test
     fun test_threadRules_kmpLibraryWithApiValidator_namesApiCheck() {
         val buildFiles = listOf(
             """
