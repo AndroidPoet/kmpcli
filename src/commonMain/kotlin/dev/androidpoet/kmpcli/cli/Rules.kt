@@ -260,6 +260,10 @@ private val CHECK_MARKERS = listOf(
     "app.cash.sqldelight" to
         "SQLDelight: `./gradlew verifySqlDelightMigration`, which fails when the migrations (`.sqm`) do not end at " +
         "the schema the `.sq` files now describe. Where the project keeps migrations, a changed table needs a new one",
+    "androidx.room" to
+        "Room: a changed entity needs a higher database version and a migration (or an `AutoMigration`); the same " +
+        "version with another schema fails when the app opens a database it made before. Where the build exports " +
+        "schemas (`room { schemaDirectory(...) }`), build the module and commit the schema file it writes",
 )
 
 /**

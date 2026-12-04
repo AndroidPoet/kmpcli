@@ -241,6 +241,25 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_room_asksForAVersionAMigrationAndTheSchemaFile() {
+        val catalog = "room = { id = \"androidx.room\", version.ref = \"room\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("- Room: a changed entity needs a higher database version and a migration" in section, section)
+        assertTrue("commit the schema file" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_roomAsALibraryOnly_stillBringsTheRoomLine() {
+        val catalog = "room-runtime = { module = \"androidx.room:room-runtime\", version.ref = \"room\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("- Room: " in section, section)
+    }
+
+    @Test
     fun test_projectChecks_checksWithNoVariantTask_sayNothingAboutFlavors() {
         val build = listOf("plugins { id(\"app.cash.licensee\"); id(\"app.cash.sqldelight\") }")
 
