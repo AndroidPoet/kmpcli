@@ -197,15 +197,40 @@ fun projectRules(buildFiles: List<String>): String? = listOfNotNull(
     COMPOSE_RULES.takeIf { buildFiles.any(::isComposeBuild) },
 ).takeIf { it.isNotEmpty() }?.joinToString("\n\n")
 
+private val CHECK_MARKERS = listOf(
+    "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck`",
+    "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck`",
+    "io.gitlab.arturbosch.detekt" to "detekt: `./gradlew detekt`",
+    "dev.detekt" to "detekt: `./gradlew detekt`",
+    "com.android.application" to "Android lint: `./gradlew :<module>:lint`",
+    "com.android.library" to "Android lint: `./gradlew :<module>:lint`",
+    "io.nlopez.compose.rules" to "Compose Rules run inside the linter above, so a broken Compose rule fails it",
+)
+
+/**
+ * The linters that a project with these [buildFiles] (their text) names, as a section that tells
+ * the agent to run them, or null when it names none. A rule the agent is only told about may be
+ * skipped; a command it is told to run fails.
+ */
+fun projectChecks(buildFiles: List<String>): String? {
+    val checks = CHECK_MARKERS.filter { (marker, _) -> buildFiles.any { marker in it } }.map { it.second }.distinct()
+    if (checks.isEmpty()) return null
+    return "## This project's checks\n\nThe build names these. Run each one that the module you changed applies, " +
+        "and fix what it\nreports, before you say the work is done:\n\n" + checks.joinToString("\n") { "- $it" }
+}
+
 /**
  * The rules for a thread. [setting] is what `KMPCLI_RULES` says: `off` for none, `on` for both
  * sets wherever the thread works (a new app has no build files yet), anything else for what the
- * project's [buildFiles] call for.
+ * project's [buildFiles] call for. The project's own checks, if it names any, come last.
  */
-fun threadRules(setting: String?, buildFiles: List<String>): String? = when (setting) {
-    "off" -> null
-    "on" -> "$KMP_RULES\n\n$COMPOSE_RULES"
-    else -> projectRules(buildFiles)
+fun threadRules(setting: String?, buildFiles: List<String>): String? {
+    val rules = when (setting) {
+        "off" -> null
+        "on" -> "$KMP_RULES\n\n$COMPOSE_RULES"
+        else -> projectRules(buildFiles)
+    }
+    return rules?.let { listOfNotNull(it, projectChecks(buildFiles)).joinToString("\n\n") }
 }
 
 /** The files, relative to a directory, that say what kind of build lives there. */

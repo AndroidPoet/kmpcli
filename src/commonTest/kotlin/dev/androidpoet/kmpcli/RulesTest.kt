@@ -7,6 +7,7 @@ import dev.androidpoet.kmpcli.cli.projectRules
 import dev.androidpoet.kmpcli.cli.threadRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RulesTest {
@@ -98,6 +99,41 @@ class RulesTest {
         val rules = threadRules(null, buildFiles)
 
         assertEquals(KMP_RULES, rules)
+    }
+
+    @Test
+    fun test_threadRules_kmpProjectWithDetektAndKtlint_endsWithTheirCommands() {
+        val buildFiles = listOf(
+            """
+            kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform" }
+            detekt = { id = "io.gitlab.arturbosch.detekt" }
+            ktlint = { id = "org.jlleitschuh.gradle.ktlint" }
+            """.trimIndent(),
+        )
+
+        val rules = threadRules(null, buildFiles)
+
+        val checks = rules.orEmpty().substringAfter("## This project's checks", "")
+        assertTrue("./gradlew detekt" in checks && "./gradlew ktlintCheck" in checks)
+        assertTrue("Android lint" !in checks)
+    }
+
+    @Test
+    fun test_threadRules_kmpProjectWithNoLinter_hasNoChecksSection() {
+        val buildFiles = listOf("""plugins { kotlin("multiplatform") }""")
+
+        val rules = threadRules(null, buildFiles)
+
+        assertTrue("## This project's checks" !in rules.orEmpty())
+    }
+
+    @Test
+    fun test_threadRules_linterWithoutKmpOrCompose_givesNothing() {
+        val buildFiles = listOf("""plugins { id("io.gitlab.arturbosch.detekt") }""")
+
+        val rules = threadRules(null, buildFiles)
+
+        assertNull(rules)
     }
 
     @Test
