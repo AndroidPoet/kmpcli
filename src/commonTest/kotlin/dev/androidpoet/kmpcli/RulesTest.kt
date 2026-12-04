@@ -193,6 +193,16 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_kmpAndroidLibraryModule_saysLintNeedsTheLintPlugin() {
+        val catalog = "android-kmp-library = { id = \"com.android.kotlin.multiplatform.library\", version.ref = \"agp\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("`com.android.lint`" in section, section)
+        assertFalse("application or library plugin" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_taskNamedForAVariant_saysWhereAFlavorGoes() {
         val build = listOf("plugins { id(\"app.cash.paparazzi\") }")
 

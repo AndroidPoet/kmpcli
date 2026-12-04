@@ -201,6 +201,15 @@ fun projectRules(buildFiles: List<String>): String? = listOfNotNull(
 private const val ANDROID_LINT =
     "Android lint, in a module that applies the Android application or library plugin: `./gradlew :<module>:lint`"
 
+/**
+ * A module on the Kotlin Multiplatform Android library plugin has no `lint` task of its own; the lint plugin adds it.
+ * Told only `:<module>:lint`, an agent meets "task not found" and takes it that there is no lint to run.
+ */
+private const val KMP_ANDROID_LINT =
+    "Android lint, in a module that applies `com.android.kotlin.multiplatform.library`: `./gradlew :<module>:lint`. " +
+        "The task is there only when the module also applies `com.android.lint`; without it, say that lint does not run " +
+        "on that module"
+
 /** A screenshot test fails on every change to a screen, wanted or not; new reference images are for the wanted ones. */
 private const val NEW_GOLDENS = "If you were asked to change how a screen looks, run the matching"
 
@@ -223,6 +232,7 @@ private val CHECK_MARKERS = listOf(
     "dev.detekt" to "detekt: `./gradlew detekt`",
     "com.android.application" to ANDROID_LINT,
     "com.android.library" to ANDROID_LINT,
+    "com.android.kotlin.multiplatform.library" to KMP_ANDROID_LINT,
     "io.nlopez.compose.rules" to "Compose Rules run inside the linter above, so a broken Compose rule fails it",
     "org.jetbrains.kotlinx.binary-compatibility-validator" to
         "public API: `./gradlew apiCheck`. If you were asked to change the public API, run `apiDump` and say that you did",

@@ -5,7 +5,7 @@ plugins {
     kotlin("plugin.serialization") version "2.4.21"
 }
 
-version = "0.7.7"
+version = "0.7.8"
 
 kotlin {
     compilerOptions {
