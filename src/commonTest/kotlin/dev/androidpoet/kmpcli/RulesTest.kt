@@ -119,6 +119,20 @@ class RulesTest {
     }
 
     @Test
+    fun test_threadRules_kmpLibraryWithApiValidator_namesApiCheck() {
+        val buildFiles = listOf(
+            """
+            kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform" }
+            apiValidator = { id = "org.jetbrains.kotlinx.binary-compatibility-validator" }
+            """.trimIndent(),
+        )
+
+        val rules = threadRules(null, buildFiles)
+
+        assertTrue("./gradlew apiCheck" in rules.orEmpty().substringAfter("## This project's checks", ""))
+    }
+
+    @Test
     fun test_threadRules_kmpProjectWithNoLinter_hasNoChecksSection() {
         val buildFiles = listOf("""plugins { kotlin("multiplatform") }""")
 

@@ -197,14 +197,19 @@ fun projectRules(buildFiles: List<String>): String? = listOfNotNull(
     COMPOSE_RULES.takeIf { buildFiles.any(::isComposeBuild) },
 ).takeIf { it.isNotEmpty() }?.joinToString("\n\n")
 
+private const val ANDROID_LINT =
+    "Android lint, in a module that applies the Android application or library plugin: `./gradlew :<module>:lint`"
+
 private val CHECK_MARKERS = listOf(
-    "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck`",
-    "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck`",
+    "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck` (`ktlintFormat` fixes what it can)",
+    "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck` (`spotlessApply` fixes the formatting)",
     "io.gitlab.arturbosch.detekt" to "detekt: `./gradlew detekt`",
     "dev.detekt" to "detekt: `./gradlew detekt`",
-    "com.android.application" to "Android lint: `./gradlew :<module>:lint`",
-    "com.android.library" to "Android lint: `./gradlew :<module>:lint`",
+    "com.android.application" to ANDROID_LINT,
+    "com.android.library" to ANDROID_LINT,
     "io.nlopez.compose.rules" to "Compose Rules run inside the linter above, so a broken Compose rule fails it",
+    "org.jetbrains.kotlinx.binary-compatibility-validator" to
+        "public API: `./gradlew apiCheck`. If you were asked to change the public API, run `apiDump` and say that you did",
 )
 
 /**

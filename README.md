@@ -106,9 +106,10 @@ linters report: state, parameters, emitting content, effects, annotations, namin
 modifiers, component defaults, and the four opt-in rules. A project's own lint configuration wins.
 
 **The project's own checks.** When the build names ktlint, Spotless, detekt, the Android Gradle
-plugin or the Compose Rules linter, the rules end with the commands that run them
-(`./gradlew detekt`, `./gradlew ktlintCheck`, ...), and the agent is told to run those its module
-applies and to fix what they report. kmpcli does not run them itself.
+plugin, the Compose Rules linter or the binary compatibility validator, the rules end with the
+commands that run them (`./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew apiCheck`, ...)
+and the ones that fix formatting (`ktlintFormat`, `spotlessApply`). The agent is told to run
+those its module applies and to fix what they report. kmpcli does not run them itself.
 
 Claude Code gets the rules added to its instructions. An agent driven through ACP (Gemini,
 OpenCode) has no place for instructions, so it gets them in front of the first prompt of a
