@@ -192,6 +192,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_taskNamedForAVariant_saysWhereAFlavorGoes() {
+        val build = listOf("plugins { id(\"app.cash.paparazzi\") }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("verifyRoborazziFreeDebug" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_noTaskNamedForAVariant_saysNothingOfFlavors() {
+        val build = listOf("plugins { id(\"io.gitlab.arturbosch.detekt\") }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("flavor" !in section, section)
+    }
+
+    @Test
     fun test_threadRules_kmpProjectWithKotlinter_namesLintKotlin() {
         val buildFiles = listOf(
             """
