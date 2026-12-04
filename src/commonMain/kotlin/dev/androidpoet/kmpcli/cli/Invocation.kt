@@ -20,6 +20,7 @@ Usage:
   kmpcli commit [id] [-m msg]   commit the thread's changes; without -m the message is written for you
   kmpcli pr [id]                commit, push and open a pull request with gh
   kmpcli skill                  print a skill file that teaches another agent to use kmpcli
+  kmpcli rules                  print the rules for building a Kotlin Multiplatform app
 
 Options:
   --mode <mode>    supervised (ask before edits and commands, the default),
@@ -46,7 +47,10 @@ running turn running: `kmpcli -r <id>` shows it again, and `kmpcli ls` marks the
 that are running or waiting for an approval. A thread nobody is watching sends a
 notification when it finishes or needs an approval; KMPCLI_NOTIFY=off turns that off.
 
-In a git repository every turn is checkpointed, which is what diff and undo use."""
+In a git repository every turn is checkpointed, which is what diff and undo use.
+
+In a Kotlin Multiplatform project Claude Code is given the rules that `kmpcli rules`
+prints, with every thread; KMPCLI_RULES=off turns that off."""
 
 /** Words kmpcli starts itself with; they are not for people. */
 const val SERVICE_COMMAND = "internal-service"
@@ -111,6 +115,9 @@ sealed interface Invocation {
     /** Print the instructions for other agents. */
     data object Skill : Invocation
 
+    /** Print the rules for building a Kotlin Multiplatform app. */
+    data object Rules : Invocation
+
     data object Version : Invocation
 
     data class Invalid(val message: String) : Invocation
@@ -118,7 +125,7 @@ sealed interface Invocation {
 
 private val HELP_FLAGS = setOf("-h", "--help")
 
-private val SUBCOMMANDS = setOf("ls", "show", "rm", "stop", "diff", "undo", "commit", "pr", "skill")
+private val SUBCOMMANDS = setOf("ls", "show", "rm", "stop", "diff", "undo", "commit", "pr", "skill", "rules")
 
 fun parseInvocation(args: List<String>): Invocation = when {
     // `kmpcli ls --help` is a request for help, not a mistake.
@@ -140,6 +147,7 @@ private fun parseCommand(args: List<String>): Invocation = when (args.firstOrNul
     "undo" -> parseTurnCommand("undo", args.drop(1), Invocation::Undo)
     "commit" -> parseCommit(args.drop(1))
     "skill" -> if (args.size == 1) Invocation.Skill else Invocation.Invalid("usage: kmpcli skill")
+    "rules" -> if (args.size == 1) Invocation.Rules else Invocation.Invalid("usage: kmpcli rules")
     "pr" -> if (args.size <= 2) Invocation.PullRequest(args.getOrNull(1)) else Invocation.Invalid("usage: kmpcli pr [id]")
     else -> parseChat(args)
 }

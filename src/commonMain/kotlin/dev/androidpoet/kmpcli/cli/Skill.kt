@@ -52,6 +52,14 @@ up front), `open`, or `closed`. A background turn is over when its state is no l
     kmpcli undo <id>                         put the files back as they were before the last turn
     kmpcli rm <id>                           delete the thread (and its worktree)
 
+## Kotlin Multiplatform projects
+
+    kmpcli rules              the rules for building a Kotlin Multiplatform app
+
+In a Kotlin Multiplatform project a Claude Code thread is given these rules by itself. Read them
+once yourself before you write prompts for such a project, and name in each prompt the module
+and the Gradle task that proves the work.
+
 ## Rules
 
 - Always redirect stdin from /dev/null, or kmpcli reads the prompt from it.

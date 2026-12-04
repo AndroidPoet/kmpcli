@@ -213,4 +213,22 @@ class ClaudeConversationTest {
             args.joinToString(" "),
         )
     }
+
+    @Test
+    fun test_claudeArgs_withInstructions_appendsThemToTheSystemPrompt() {
+        val spec = SessionSpec(PermissionMode.Supervised, instructions = "be careful")
+
+        val args = claudeArgs(spec)
+
+        assertEquals(listOf("--append-system-prompt", "be careful"), args.takeLast(2))
+    }
+
+    @Test
+    fun test_claudeArgs_withoutInstructions_leavesTheSystemPromptAlone() {
+        val spec = SessionSpec(PermissionMode.Supervised)
+
+        val args = claudeArgs(spec)
+
+        assertEquals(false, "--append-system-prompt" in args)
+    }
 }

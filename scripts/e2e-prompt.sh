@@ -48,6 +48,16 @@ check "/model shows the model" 'echo "$screen" | grep -q "model is the agent.s d
 check "/model starts the agent again with the new model" '[ "$(grep -c stream-json "$tmp/started")" = "2" ] && tail -1 "$tmp/started" | grep -q -- "--model opus"'
 check "and it goes on with the same conversation" 'tail -1 "$tmp/started" | grep -q -- "--resume fake-session"'
 
+# A thread in a Kotlin Multiplatform project gives the agent the rules; any other thread does not.
+check "outside a Kotlin Multiplatform project the agent gets no rules" '! grep -q -- "--append-system-prompt" "$tmp/started"'
+mkdir -p "$tmp/kmp/shared"; echo 'plugins { kotlin("multiplatform") }' > "$tmp/kmp/build.gradle.kts"
+(cd "$tmp/kmp/shared" && echo true | "$bin" >/dev/null 2>&1)
+check "inside one, also from a module's directory, it gets them" 'grep -q -- "--append-system-prompt # Building a Kotlin Multiplatform app" "$tmp/started"'
+: > "$tmp/started"
+(cd "$tmp/kmp" && echo true | KMPCLI_RULES=off "$bin" >/dev/null 2>&1)
+check "KMPCLI_RULES=off leaves them out" '[ -s "$tmp/started" ] && ! grep -q -- "--append-system-prompt" "$tmp/started"'
+check "kmpcli rules prints them" '"$bin" rules | grep -q "^## Done means"'
+
 "$bin" stop --all >/dev/null 2>&1
 rm -rf "$tmp"
 [ "$fails" = 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }

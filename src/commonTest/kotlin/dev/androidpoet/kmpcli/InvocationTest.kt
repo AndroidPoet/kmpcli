@@ -104,6 +104,13 @@ class InvocationTest {
     }
 
     @Test
+    fun test_parse_rules_printsTheRules() {
+        val invocation = parse("rules")
+
+        assertEquals(Invocation.Rules, invocation)
+    }
+
+    @Test
     fun test_parse_subcommands_areRecognised() {
         assertEquals(Invocation.ListThreads(all = false), parse("ls"))
         assertEquals(Invocation.ListThreads(all = true), parse("ls --all"))

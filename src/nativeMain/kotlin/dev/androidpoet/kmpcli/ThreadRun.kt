@@ -7,6 +7,9 @@ import dev.androidpoet.kmpcli.agent.Step
 import dev.androidpoet.kmpcli.agent.agentNamed
 import dev.androidpoet.kmpcli.agent.session
 import dev.androidpoet.kmpcli.cli.CHECKPOINT_COMMAND
+import dev.androidpoet.kmpcli.cli.KMP_BUILD_FILES
+import dev.androidpoet.kmpcli.cli.KMP_RULES
+import dev.androidpoet.kmpcli.cli.isKmpBuild
 import dev.androidpoet.kmpcli.model.ApprovalDecision
 import dev.androidpoet.kmpcli.model.PermissionMode
 import dev.androidpoet.kmpcli.model.ThreadEvent
@@ -282,7 +285,8 @@ internal class ThreadRun(
         closeProcess()
         val claude = environment.firstOrNull { it.startsWith("KMPCLI_AGENT=") }?.substringAfter('=')?.takeIf { it.isNotEmpty() }
         val agent = agentNamed(thread.agent, claude ?: "claude") ?: throw SpawnError("unknown agent ${thread.agent}")
-        val session = agent.session(SessionSpec(thread.mode, thread.model, resume = thread.agentSessionId, cwd = thread.cwd))
+        val rules = KMP_RULES.takeIf { "KMPCLI_RULES=off" !in environment && isKmpProject(thread.cwd) }
+        val session = agent.session(SessionSpec(thread.mode, thread.model, thread.agentSessionId, thread.cwd, instructions = rules))
         conversation = session.conversation
         process = AgentProcess(session.command.first(), session.command.drop(1), thread.cwd, environment).also { guard?.watch(it.pid) }
         restartWhenIdle = false
@@ -366,3 +370,14 @@ internal class ThreadRun(
         notifyCommand(setting, thread, attention)?.let { startNotifier(it, environment) }
     }
 }
+
+private const val PROJECT_LEVELS = 6
+
+/**
+ * Whether [directory] is inside a Kotlin Multiplatform build: its own build files say so, or
+ * those of a directory above it, as the root of the build does for its modules.
+ */
+private fun isKmpProject(directory: String): Boolean =
+    generateSequence(directory) { it.substringBeforeLast('/').takeIf(String::isNotEmpty) }
+        .take(PROJECT_LEVELS)
+        .any { level -> KMP_BUILD_FILES.any { file -> readText("$level/$file")?.let(::isKmpBuild) == true } }

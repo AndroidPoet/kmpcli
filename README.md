@@ -1,12 +1,17 @@
 # kmpcli
 
-A command line tool that lets a coding agent hand work to other agent threads, run them side by
-side, and read back exactly what each one did. One native binary, written in Kotlin Multiplatform
-(no JVM, no Node).
+Build Kotlin Multiplatform apps with coding agents, from the command line. kmpcli lets an agent
+hand work to other agent threads, run them side by side, and read back exactly what each one did,
+and it gives every thread in a KMP project the rules for building one well. One native binary,
+written in Kotlin Multiplatform itself (no JVM, no Node).
 
-An agent that builds an app alone works on one thing at a time and has nothing to fall back on
-when a step goes wrong. With kmpcli it can:
+An agent that builds an app alone works on one thing at a time, has nothing to fall back on when
+a step goes wrong, and tends to write Android code where shared code was asked for. With kmpcli:
 
+- **Threads know how a KMP app is built.** In a Kotlin Multiplatform project every Claude Code
+  thread starts with a short rule set: what belongs in `commonMain`, the version catalog, Compose
+  API shape, state and effects, architecture, coroutines, tests, and what "done" means (it
+  compiles for every target, iOS included). `kmpcli rules` prints it.
 - **Split the work.** Start one thread per task with `kmpcli -d`; each returns at once and keeps
   running in a background service, also after the session that started it has ended.
 - **Keep threads apart.** `-w` gives a thread its own git worktree and branch, so three threads
@@ -19,7 +24,8 @@ when a step goes wrong. With kmpcli it can:
 - **Ship it.** `kmpcli commit <id>` and `kmpcli pr <id>` turn a thread's work into a commit or a
   pull request.
 
-A person can use all of it by hand too: run `kmpcli` and type.
+A person can use all of it by hand too: run `kmpcli` and type. It works in any repository; the
+KMP rules apply only where the build is Kotlin Multiplatform.
 
 ## Install
 
@@ -46,6 +52,28 @@ mkdir -p ~/.claude/skills/kmpcli && kmpcli skill > ~/.claude/skills/kmpcli/SKILL
 
 For an agent that has no skills, paste the output of `kmpcli skill` into its instructions file
 (`AGENTS.md`, `CLAUDE.md`) instead.
+
+## The KMP rules
+
+kmpcli looks at the build files of the thread's directory and of the directories above it
+(`gradle/libs.versions.toml`, `build.gradle.kts`, `build.gradle`). If one of them applies the
+Kotlin Multiplatform plugin, Claude Code is started with the rules added to its instructions.
+
+```
+kmpcli rules                  # read them
+kmpcli rules > AGENTS.md      # or hand them to an agent kmpcli does not start
+KMPCLI_RULES=off kmpcli ...   # a thread without them
+```
+
+They are short on purpose and they put the project's own conventions first. They cover source
+sets and `expect`/`actual`, Gradle and the version catalog, Compose Multiplatform (signature
+shape, modifiers, state hoisting, effects, resources), one-directional architecture with a
+`StateFlow<UiState>`, coroutines, tests in `commonTest`, and a definition of done that includes
+compiling for iOS. The Compose part follows the [Compose Rules](https://mrmans0n.github.io/compose-rules/)
+checks, so it agrees with the ktlint and detekt rule sets a project may already run.
+
+Agents driven through ACP (Gemini, OpenCode) take no extra instructions yet: give them the rules
+through the project's `AGENTS.md`.
 
 ## How an agent uses it
 
@@ -115,6 +143,7 @@ kmpcli -c                     continue the latest thread of this directory
 kmpcli -r 59c7 "and the docs" resume a thread by id prefix
 kmpcli -d "run the tests"     run the prompt in the background and return at once
 kmpcli skill                  print a skill file that teaches another agent to use kmpcli
+kmpcli rules                  print the rules for building a Kotlin Multiplatform app
 kmpcli ls [--all] [--json]    list threads; running ones are marked; --json is for scripts and agents
 kmpcli stop <id> | --all      stop a running turn, or every thread and the background service
 kmpcli show [id]              print a transcript
@@ -195,6 +224,7 @@ checkpointed, so it can be taken back. Undo restores files only; the agent still
 | `KMPCLI_HOME` | where threads and the service's socket live (default `~/.kmpcli`) |
 | `KMPCLI_NOTIFY` | `off` for no notifications, or a program to run instead of the macOS one |
 | `KMPCLI_AGENT` | a program to run in place of `claude`; the tests use it for a scripted agent |
+| `KMPCLI_RULES` | `off` starts threads in a KMP project without the KMP rules |
 | `NO_COLOR` | plain output, no styling |
 
 ## Build
@@ -256,6 +286,8 @@ does not.
 
 | Feature | State |
 | --- | --- |
+| KMP rules given to every Claude Code thread in a KMP project | done |
+| KMP rules for ACP agents, project checks (`compile every target`) run by kmpcli itself | next |
 | Threads, streaming, approvals, permission modes, interrupt, resume | done |
 | Worktree per thread, turn diffs, checkpoint rollback, commit, push, pull request | done (GitHub through `gh`) |
 | OpenCode, Gemini and any other ACP agent | done (through ACP) |

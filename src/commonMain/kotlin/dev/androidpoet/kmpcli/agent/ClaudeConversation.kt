@@ -20,6 +20,8 @@ data class SessionSpec(
     val resume: String? = null,
     /** The directory the agent works in. */
     val cwd: String = "",
+    /** Added to the agent's own instructions, for an agent that takes any. */
+    val instructions: String? = null,
 )
 
 /** Arguments that put Claude Code into its stream-json control protocol. */
@@ -31,6 +33,7 @@ fun claudeArgs(spec: SessionSpec): List<String> = buildList {
     addAll(listOf("--permission-mode", spec.mode.claudeMode))
     spec.model?.let { addAll(listOf("--model", it)) }
     spec.resume?.let { addAll(listOf("--resume", it)) }
+    spec.instructions?.let { addAll(listOf("--append-system-prompt", it)) }
 }
 
 sealed interface AgentCommand {
