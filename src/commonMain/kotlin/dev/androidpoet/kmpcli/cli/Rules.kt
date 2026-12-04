@@ -204,10 +204,16 @@ private const val ANDROID_LINT =
 /** A screenshot test fails on every change to a screen, wanted or not; new reference images are for the wanted ones. */
 private const val NEW_GOLDENS = "If you were asked to change how a screen looks, run the matching"
 
-/** A task named for a variant does not exist in a build with product flavors, and Gradle only says that it is not found. */
-private const val FLAVORED_TASKS =
+/** The first task in a check's line that is named for the debug variant, as `verifyPaparazziDebug`. */
+private val VARIANT_TASK = Regex("`(?:\\./gradlew )?(\\w*Debug\\w*)`")
+
+/**
+ * A task named for a variant does not exist in a build with product flavors, and Gradle only says that it is not
+ * found. The example is [task], one of the project's own, with a flavor in it.
+ */
+private fun flavoredTasks(task: String): String =
     "A task with `Debug` in its name is for a build without product flavors. With them the flavor\ncomes before it " +
-        "(`verifyRoborazziFreeDebug`); `./gradlew tasks --all` lists the names the build has."
+        "(`${task.replaceFirst("Debug", "FreeDebug")}`); `./gradlew tasks --all` lists the names the build has."
 
 private val CHECK_MARKERS = listOf(
     "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck` (`ktlintFormat` fixes what it can)",
@@ -246,7 +252,7 @@ fun projectChecks(buildFiles: List<String>): String? {
     return "## This project's checks\n\nThe build names these. Run each one that the module you changed applies, " +
         "and fix what it\nreports, before you say the work is done. Where CI runs one under another task name\n" +
         "(`detektAll`), run the task CI runs:\n\n" + checks.joinToString("\n") { "- $it" } +
-        if (checks.any { "Debug" in it }) "\n\n$FLAVORED_TASKS" else ""
+        checks.firstNotNullOfOrNull { VARIANT_TASK.find(it) }?.let { "\n\n" + flavoredTasks(it.groupValues[1]) }.orEmpty()
 }
 
 /**

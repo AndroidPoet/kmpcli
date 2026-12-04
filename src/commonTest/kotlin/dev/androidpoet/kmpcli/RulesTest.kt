@@ -8,6 +8,7 @@ import dev.androidpoet.kmpcli.cli.projectRules
 import dev.androidpoet.kmpcli.cli.threadRules
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -197,7 +198,17 @@ class RulesTest {
 
         val section = projectChecks(build).orEmpty()
 
-        assertTrue("verifyRoborazziFreeDebug" in section, section)
+        assertTrue("verifyPaparazziFreeDebug" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_previewScreenshotBuild_putsTheFlavorInItsOwnTask() {
+        val build = "plugins { id(\"com.android.compose.screenshot\") }"
+
+        val section = projectChecks(listOf(build))
+
+        assertTrue("validateFreeDebugScreenshotTest" in section.orEmpty(), section)
+        assertFalse("Roborazzi" in section.orEmpty(), section)
     }
 
     @Test
