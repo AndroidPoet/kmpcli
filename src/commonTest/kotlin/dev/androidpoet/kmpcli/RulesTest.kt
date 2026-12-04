@@ -203,6 +203,53 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_dependencyGuard_namesTheCheckAndTheBaselineTask() {
+        val build = listOf("plugins { id(\"com.dropbox.dependency-guard\") }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("`./gradlew dependencyGuard`" in section, section)
+        assertTrue("`dependencyGuardBaseline`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_sortDependencies_namesTheCheckAndTheFix() {
+        val build = listOf("plugins { id(\"com.squareup.sort-dependencies\") }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("`./gradlew checkSortDependencies` (`sortDependencies`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_licensee_saysNotToAllowTheLicenseItself() {
+        val build = listOf("plugins { id(\"app.cash.licensee\") }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("`./gradlew licensee`" in section, section)
+        assertTrue("do not add the license" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
+        val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("`./gradlew verifySqlDelightMigration`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_checksWithNoVariantTask_sayNothingAboutFlavors() {
+        val build = listOf("plugins { id(\"app.cash.licensee\"); id(\"app.cash.sqldelight\") }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertFalse("product flavors" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_taskNamedForAVariant_saysWhereAFlavorGoes() {
         val build = listOf("plugins { id(\"app.cash.paparazzi\") }")
 

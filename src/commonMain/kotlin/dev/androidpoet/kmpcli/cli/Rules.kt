@@ -249,6 +249,17 @@ private val CHECK_MARKERS = listOf(
     "com.android.compose.screenshot" to
         "screenshots: `./gradlew validateDebugScreenshotTest`. $NEW_GOLDENS `updateDebugScreenshotTest` task and say " +
         "that you did",
+    "com.dropbox.dependency-guard" to
+        "dependencies: `./gradlew dependencyGuard`, which fails when the change adds, removes or moves the version of " +
+        "a dependency. If you were asked to change dependencies, run `dependencyGuardBaseline` and say that you did",
+    "com.squareup.sort-dependencies" to
+        "dependency order: `./gradlew checkSortDependencies` (`sortDependencies` puts them in order)",
+    "app.cash.licensee" to
+        "licenses: `./gradlew licensee`, which fails when a dependency you added has a license the build does not " +
+        "allow. Say which one it is; do not add the license to the allowed ones yourself",
+    "app.cash.sqldelight" to
+        "SQLDelight: `./gradlew verifySqlDelightMigration`, which fails when the migrations (`.sqm`) do not end at " +
+        "the schema the `.sq` files now describe. Where the project keeps migrations, a changed table needs a new one",
 )
 
 /**
