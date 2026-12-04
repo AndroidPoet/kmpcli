@@ -212,6 +212,11 @@ private val CHECK_MARKERS = listOf(
     "io.nlopez.compose.rules" to "Compose Rules run inside the linter above, so a broken Compose rule fails it",
     "org.jetbrains.kotlinx.binary-compatibility-validator" to
         "public API: `./gradlew apiCheck`. If you were asked to change the public API, run `apiDump` and say that you did",
+    "abiValidation" to
+        "public API: `./gradlew checkKotlinAbi` (`checkLegacyAbi` in older Kotlin versions). If you were asked to " +
+        "change the public API, run `updateKotlinAbi` and say that you did",
+    "org.jetbrains.kotlinx.kover" to
+        "coverage: `./gradlew koverVerify`, which fails when the change takes coverage under the bound the build sets",
 )
 
 /**

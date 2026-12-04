@@ -106,9 +106,10 @@ linters report: state, parameters, emitting content, effects, annotations, namin
 modifiers, component defaults, and the four opt-in rules. A project's own lint configuration wins.
 
 **The project's own checks.** When the build names ktlint, Spotless, kotlinter, detekt, the
-Android Gradle plugin, the Compose Rules linter or the binary compatibility validator, the rules
-end with the commands that run them (`./gradlew detekt`, `./gradlew ktlintCheck`,
-`./gradlew apiCheck`, ...) and the ones that fix formatting (`ktlintFormat`, `spotlessApply`,
+Android Gradle plugin, the Compose Rules linter, a public API check (the binary compatibility
+validator or Kotlin's own `abiValidation`) or Kover, the rules end with the commands that run
+them (`./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew apiCheck`, `./gradlew koverVerify`,
+...) and the ones that fix formatting (`ktlintFormat`, `spotlessApply`,
 `formatKotlin`). The agent is told to run those its module applies and to fix what they report,
 and to use the task the project's CI runs where that has another name (`detektAll`). kmpcli does
 not run them itself.

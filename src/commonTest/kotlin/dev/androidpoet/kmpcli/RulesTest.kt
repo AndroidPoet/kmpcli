@@ -150,6 +150,34 @@ class RulesTest {
     }
 
     @Test
+    fun test_threadRules_kmpLibraryWithBuiltInAbiValidation_namesCheckKotlinAbi() {
+        val buildFiles = listOf(
+            """
+            plugins { kotlin("multiplatform") }
+            kotlin { abiValidation() }
+            """.trimIndent(),
+        )
+
+        val rules = threadRules(null, buildFiles)
+
+        assertTrue("./gradlew checkKotlinAbi" in rules.orEmpty().substringAfter("## This project's checks", ""))
+    }
+
+    @Test
+    fun test_threadRules_kmpProjectWithKover_namesKoverVerify() {
+        val buildFiles = listOf(
+            """
+            kotlinMultiplatform = { id = "org.jetbrains.kotlin.multiplatform" }
+            kover = { id = "org.jetbrains.kotlinx.kover" }
+            """.trimIndent(),
+        )
+
+        val rules = threadRules(null, buildFiles)
+
+        assertTrue("./gradlew koverVerify" in rules.orEmpty().substringAfter("## This project's checks", ""))
+    }
+
+    @Test
     fun test_threadRules_kmpProjectWithKotlinter_namesLintKotlin() {
         val buildFiles = listOf(
             """
