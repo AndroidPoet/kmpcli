@@ -68,7 +68,32 @@ class ClaudeTranslatorTest {
         val last = events.last() as ThreadEvent.TurnCompleted
         assertEquals(1, ended.size)
         assertEquals(TurnStatus.Completed to null, last.status to last.error)
-        assertTrue(last.usage!!.outputTokens > 0 && last.usage.inputTokens > 10_000 && last.usage.costUsd != null)
+        assertTrue(last.usage!!.outputTokens > 0 && last.usage.inputTokens > 10_000)
+    }
+
+    @Test
+    fun test_translate_subscriptionLogin_leavesTheCostOut() {
+        val result = turnResult(apiKeySource = "none")
+
+        assertEquals(null, result.usage!!.costUsd)
+    }
+
+    @Test
+    fun test_translate_apiKeyLogin_keepsTheCost() {
+        val result = turnResult(apiKeySource = "ANTHROPIC_API_KEY")
+
+        assertEquals(0.25, result.usage!!.costUsd)
+    }
+
+    private fun turnResult(apiKeySource: String): ThreadEvent.TurnCompleted {
+        val fresh = ClaudeTranslator()
+        val lines =
+            listOf(
+                """{"type":"system","subtype":"init","session_id":"s","apiKeySource":"$apiKeySource"}""",
+                """{"type":"result","is_error":false,"total_cost_usd":0.25,"usage":{"input_tokens":1,"output_tokens":1}}""",
+            )
+
+        return lines.flatMap { fresh.onLine(Json.parseToJsonElement(it).jsonObject) }.single() as ThreadEvent.TurnCompleted
     }
 
     @Test

@@ -24,6 +24,12 @@ class ClaudeTranslator {
     var sessionId: String? = null
         private set
 
+    /**
+     * Claude Code prices every turn as if an API key paid for it. With a subscription login
+     * nothing is charged per turn, and the figure would read as a bill.
+     */
+    private var billedPerTurn = true
+
     private var messageId = ""
 
     /**
@@ -38,14 +44,17 @@ class ClaudeTranslator {
         if (line["parent_tool_use_id"].let { it != null && it !is JsonNull }) return emptyList()
         return when (line.str("type")) {
             "system" -> {
-                if (line.str("subtype") == "init") sessionId = line.str("session_id") ?: sessionId
+                if (line.str("subtype") == "init") {
+                    sessionId = line.str("session_id") ?: sessionId
+                    billedPerTurn = line.str("apiKeySource") != "none"
+                }
                 emptyList()
             }
             "stream_event" -> onStreamEvent(line.obj("event"))
             "assistant" -> onAssistant(line.obj("message"))
             "user" -> onToolResults(line.obj("message")?.get("content"))
             "control_request" -> onControlRequest(line)
-            "result" -> listOf(onResult(line))
+            "result" -> listOf(onResult(line, billedPerTurn))
             else -> emptyList()
         }
     }
@@ -135,7 +144,7 @@ private fun onControlRequest(line: JsonObject): List<ThreadEvent> {
     )
 }
 
-private fun onResult(line: JsonObject): ThreadEvent.TurnCompleted {
+private fun onResult(line: JsonObject, billedPerTurn: Boolean): ThreadEvent.TurnCompleted {
     val failed = (line["is_error"] as? JsonPrimitive)?.booleanOrNull == true
     val usage = line.obj("usage")
     return ThreadEvent.TurnCompleted(
@@ -153,7 +162,7 @@ private fun onResult(line: JsonObject): ThreadEvent.TurnCompleted {
             listOf("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens")
                 .sumOf { usage?.long(it) ?: 0 },
             outputTokens = usage?.long("output_tokens") ?: 0,
-            costUsd = (line["total_cost_usd"] as? JsonPrimitive)?.doubleOrNull,
+            costUsd = (line["total_cost_usd"] as? JsonPrimitive)?.doubleOrNull.takeIf { billedPerTurn },
         ),
     )
 }
