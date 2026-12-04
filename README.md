@@ -1,12 +1,25 @@
 # kmpcli
 
-Run coding-agent threads from the terminal: a small [t3code](https://github.com/pingdotgg/t3code)-style
-tool written in Kotlin Multiplatform and compiled to one native binary (no JVM, no Node).
+A command line tool that lets a coding agent hand work to other agent threads, run them side by
+side, and read back exactly what each one did. One native binary, written in Kotlin Multiplatform
+(no JVM, no Node).
 
-A thread is a conversation with an agent, bound to the directory it was started in. kmpcli starts
-the agent itself, speaks its protocol, prints the stream as it arrives, asks you before edits and
-commands, and keeps every thread on disk so it can be continued later. Threads run in a background
-service, so several can work at once and a turn goes on when its terminal is closed.
+An agent that builds an app alone works on one thing at a time and has nothing to fall back on
+when a step goes wrong. With kmpcli it can:
+
+- **Split the work.** Start one thread per task with `kmpcli -d`; each returns at once and keeps
+  running in a background service, also after the session that started it has ended.
+- **Keep threads apart.** `-w` gives a thread its own git worktree and branch, so three threads
+  can change the same repository without touching each other's files.
+- **Know when it is done.** `kmpcli ls --json` is one line of JSON with every thread's state; a
+  foreground run exits 0 if the turn completed and 1 if it did not.
+- **Check the result, not the claim.** `kmpcli diff <id>` is what the thread really changed;
+  `kmpcli show <id>` is everything it said and ran.
+- **Take a bad turn back.** Every turn is checkpointed, and `kmpcli undo <id>` restores the files.
+- **Ship it.** `kmpcli commit <id>` and `kmpcli pr <id>` turn a thread's work into a commit or a
+  pull request.
+
+A person can use all of it by hand too: run `kmpcli` and type.
 
 ## Install
 
@@ -22,7 +35,55 @@ kmpcli --version
 kmpcli has no account and no key of its own: it runs the agent you already have, with the login
 that agent already has.
 
-## Quick start
+## Teach your agent
+
+kmpcli carries its own instructions for agents. Save them as a skill and the agent knows when and
+how to use it:
+
+```
+mkdir -p ~/.claude/skills/kmpcli && kmpcli skill > ~/.claude/skills/kmpcli/SKILL.md
+```
+
+For an agent that has no skills, paste the output of `kmpcli skill` into its instructions file
+(`AGENTS.md`, `CLAUDE.md`) instead.
+
+## How an agent uses it
+
+Three tasks of one feature, each in its own worktree, all running at once:
+
+```
+kmpcli --mode full-access -w -d "Add the settings screen. Run the tests before you finish." </dev/null
+kmpcli --mode full-access -w -d "Add the sync repository with unit tests." </dev/null
+kmpcli --mode full-access -w -d "Write the migration from schema 3 to 4 and test it." </dev/null
+```
+
+Each prints `<id> is running in the background`. Then wait, read and decide:
+
+```
+kmpcli ls --all --json        # [{id, title, directory, agent, mode, state, updatedAt}, ...]
+kmpcli show 59c7              # the transcript; a turn ends with done, failed or interrupted
+kmpcli diff 59c7              # every change the thread made
+kmpcli -r 59c7 "the date test fails on a leap year; fix it" </dev/null     # another turn
+kmpcli undo 59c7              # or put the files back as they were before the last turn
+kmpcli pr 59c7                # commit, push and open a pull request
+```
+
+`state` is `running`, `needs_approval`, `open` or `closed`; a background turn is over when it is
+no longer `running`.
+
+What an agent has to get right:
+
+- **Pick the mode up front.** Without a person at the terminal every permission request is denied.
+  `supervised` is for reading, `auto-edit` may edit files, `full-access` may also run commands.
+- **Redirect stdin from `/dev/null`**, or kmpcli reads the prompt from it.
+- **Anything that is not a command or an option is a prompt** and starts a turn. Check with
+  `kmpcli --help` before guessing a command.
+- **Give each thread a way to check itself**: name the test or build command in the prompt, then
+  read `diff` before trusting the summary.
+- An id may be shortened to any unique prefix. `KMPCLI_NOTIFY=off` keeps background threads from
+  sending desktop notifications.
+
+## By hand
 
 ```
 $ cd my-project
@@ -30,7 +91,7 @@ $ kmpcli "add a test for the date parser"
   allow edit src/test/DateParserTest.kt ?
   [y] allow  [a] allow for this session  [n] deny › y
 Added `DateParserTest` with three cases.
-done · 41.2k in · 310 out · $0.21
+done · 41.2k in · 310 out
 changed 1 file +38 -0
 
 › /diff
@@ -38,13 +99,17 @@ changed 1 file +38 -0
 › /quit
 ```
 
-The `$` on the `done` line is the agent's own estimate at API prices. With a subscription login
-nothing is charged for it; the turn counts against the subscription's usage.
+A thread is a conversation with an agent, bound to the directory it was started in. kmpcli starts
+the agent itself, speaks its protocol, prints the stream as it arrives, asks you before edits and
+commands, and keeps every thread on disk so it can be continued later.
+
+A `$` figure on the `done` line appears only when an API key pays for the turn. With a
+subscription login nothing is charged per turn, so kmpcli leaves it out.
 
 ## Commands
 
 ```
-kmpcli                        start a thread here and wait for a prompt and wait for a prompt
+kmpcli                        start a thread here and wait for a prompt
 kmpcli "fix the failing test" start a thread with a prompt, then stay open
 kmpcli -c                     continue the latest thread of this directory
 kmpcli -r 59c7 "and the docs" resume a thread by id prefix
@@ -187,12 +252,9 @@ kmpcli reports as the failed turn; OpenCode has not been run. Version 0.23.1 of 
 answers the first prompt after an interrupt with an empty turn; that is the adapter, and 0.114.0
 does not.
 
-## Compared with t3code
+## Roadmap
 
-t3code is a server with web, desktop and phone clients. kmpcli is the terminal equivalent of its
-core, built in milestones:
-
-| t3code | kmpcli |
+| Feature | State |
 | --- | --- |
 | Threads, streaming, approvals, permission modes, interrupt, resume | done |
 | Worktree per thread, turn diffs, checkpoint rollback, commit, push, pull request | done (GitHub through `gh`) |
@@ -206,8 +268,7 @@ core, built in milestones:
 | Notifications when a thread finishes or needs you | done |
 | PR watching, activity log | next |
 | Other source-control hosts, issues, Linear, Jira | later |
-| Remote access, phone and web clients, MCP server for outside agents | later: the service listens on a local socket only |
-| Sidebar, diff viewer, built-in browser and terminal, voice input | not planned: these are GUI |
+| Remote access, MCP server for outside agents | later: the service listens on a local socket only |
 
 ## License
 
