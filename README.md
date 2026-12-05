@@ -122,8 +122,8 @@ and to fix what they report, and to use the task the project's CI runs where tha
 (`detektAll`). It is also told that a task named for the `Debug` variant has the flavor in its name
 in a build with product flavors, and that a module on `com.android.kotlin.multiplatform.library` has
 a `lint` task only when it also applies `com.android.lint`. kmpcli does not run them itself. What
-has no task to run (Room, kotlinx.serialization, Koin, Ktor, the two compiler settings) comes under its
-own heading, as what the build means for a change.
+has no task to run (Room, kotlinx.serialization, Koin, Ktor, the two compiler settings) comes under
+its own heading, as what the build means for a change.
 
 **What CI runs.** When the repository has CI configuration (`.github/workflows`, CircleCI, GitLab
 CI, Bitrise), the rules also end with the commands it runs, as written there: Gradle (`./gradlew :shared:desktopTest
