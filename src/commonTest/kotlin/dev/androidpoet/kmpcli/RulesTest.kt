@@ -263,6 +263,26 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_explicitApi_saysInternalComesBeforePublic() {
+        val build = listOf("kotlin { explicitApi() }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("explicit API mode" in section, section)
+        assertTrue("do not answer the error by writing `public`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_allWarningsAsErrors_saysToCompileEveryTarget() {
+        val build = listOf("compilerOptions { allWarningsAsErrors.set(true) }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("`./gradlew assemble`" in section, section)
+        assertTrue("Do not turn the flag off" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 

@@ -242,6 +242,19 @@ private const val DEPENDENCY_HEALTH =
         "declared and not used, used and not declared, or `api` where `implementation` would do. It fails only where " +
         "the build sets `severity(\"fail\")`, so read what it prints about the dependencies you touched"
 
+/**
+ * In explicit API mode the compiler refuses a public declaration that does not say it is one, and an agent that
+ * answers by writing `public` everywhere publishes what should have stayed inside the module.
+ */
+private const val EXPLICIT_API =
+    "explicit API mode: the compiler refuses a declaration without a visibility modifier, and a public one without " +
+        "its type written out. Make a new declaration `internal` unless another module is to use it; do not answer " +
+        "the error by writing `public`"
+
+private const val WARNINGS_AS_ERRORS =
+    "warnings are errors (`allWarningsAsErrors`): a deprecated call or an unused variable you add fails the build, " +
+        "and each target compiles on its own, so compile all of them (`./gradlew assemble`). Do not turn the flag off"
+
 private val CHECK_MARKERS = listOf(
     "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck` (`ktlintFormat` fixes what it can)",
     "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck` (`spotlessApply` fixes the formatting)",
@@ -251,6 +264,9 @@ private val CHECK_MARKERS = listOf(
         "`source`: where it ends as `NO-SOURCE` it checked nothing, and the task of the source set is the one to run " +
         "(`detektMetadataCommonMain`, `detektJvmMain`)",
     "dev.detekt" to "detekt: `./gradlew detekt`",
+    "explicitApi" to EXPLICIT_API,
+    "-Xexplicit-api" to EXPLICIT_API,
+    "allWarningsAsErrors" to WARNINGS_AS_ERRORS,
     "com.android.application" to ANDROID_LINT,
     "com.android.library" to ANDROID_LINT,
     "com.android.kotlin.multiplatform.library" to KMP_ANDROID_LINT,
