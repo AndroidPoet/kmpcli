@@ -8,10 +8,12 @@ import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.allocArray
 import kotlinx.cinterop.convert
 import kotlinx.cinterop.memScoped
+import kotlinx.cinterop.pointed
 import kotlinx.cinterop.toKString
 import kotlinx.cinterop.usePinned
 import platform.posix.EEXIST
 import platform.posix.PATH_MAX
+import platform.posix.closedir
 import platform.posix.errno
 import platform.posix.fclose
 import platform.posix.fflush
@@ -22,6 +24,8 @@ import platform.posix.getcwd
 import platform.posix.getenv
 import platform.posix.isatty
 import platform.posix.mkdir
+import platform.posix.opendir
+import platform.posix.readdir
 import platform.posix.remove
 import platform.posix.rename
 import platform.posix.rmdir
@@ -44,6 +48,18 @@ internal fun readText(path: String): String? {
         return bytes.decodeToString()
     } finally {
         fclose(file)
+    }
+}
+
+/** The names of what [directory] holds, in order, or nothing when it is not a directory that can be read. */
+internal fun fileNames(directory: String): List<String> {
+    val handle = opendir(directory) ?: return emptyList()
+    try {
+        return generateSequence {
+            readdir(handle)
+        }.map { it.pointed.d_name.toKString() }.filterNot { it == "." || it == ".." }.toList().sorted()
+    } finally {
+        closedir(handle)
     }
 }
 

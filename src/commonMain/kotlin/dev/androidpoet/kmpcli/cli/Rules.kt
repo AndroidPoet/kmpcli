@@ -381,18 +381,47 @@ fun projectChecks(buildFiles: List<String>): String? {
         checks.firstNotNullOfOrNull { VARIANT_TASK.find(it) }?.let { "\n\n" + flavoredTasks(it.groupValues[1]) }.orEmpty()
 }
 
+private val GRADLE_COMMAND = Regex("""(?:\./gradlew|\bgradle)\s+([^#|&;>"']+)""")
+
+/** A workflow publishes and signs too. Those are not checks, and an agent has no business running them. */
+private val NOT_A_CHECK = Regex("publish|upload|deploy|promote|release|sign|firebase|fastlane", RegexOption.IGNORE_CASE)
+
+private const val CI_COMMANDS_SHOWN = 8
+
+/**
+ * The Gradle commands that the workflows with these texts ([ciFiles]) run, as written there, without the ones
+ * that ship something and the ones whose tasks a matrix fills in.
+ */
+fun ciCommands(ciFiles: List<String>): List<String> = ciFiles
+    .flatMap(::liveLines)
+    .filterNot { "\${{" in it }
+    .mapNotNull { line -> GRADLE_COMMAND.find(line)?.groupValues?.get(1)?.trim()?.removeSuffix("\\")?.trim() }
+    .filter { it.isNotEmpty() && !NOT_A_CHECK.containsMatchIn(it) }
+    .map { "./gradlew $it" }
+    .distinct()
+    .take(CI_COMMANDS_SHOWN)
+
+/**
+ * What CI runs in a project whose workflows have these texts, as a section, or null when they run no Gradle
+ * command. The task CI runs is the one that decides whether the change is accepted, whatever the build names.
+ */
+fun ciChecks(ciFiles: List<String>): String? = ciCommands(ciFiles).takeIf { it.isNotEmpty() }?.let { commands ->
+    "## What CI runs\n\nThe project's workflows (`.github/workflows`) run these. The change is not done until the ones\n" +
+        "that cover the module you changed pass on your machine:\n\n" + commands.joinToString("\n") { "- `$it`" }
+}
+
 /**
  * The rules for a thread. [setting] is what `KMPCLI_RULES` says: `off` for none, `on` for both
  * sets wherever the thread works (a new app has no build files yet), anything else for what the
  * project's [buildFiles] call for. The project's own checks, if it names any, come last.
  */
-fun threadRules(setting: String?, buildFiles: List<String>): String? {
+fun threadRules(setting: String?, buildFiles: List<String>, ciFiles: List<String> = emptyList()): String? {
     val rules = when (setting) {
         "off" -> null
         "on" -> "$KMP_RULES\n\n$COMPOSE_RULES"
         else -> projectRules(buildFiles)
     }
-    return rules?.let { listOfNotNull(it, projectChecks(buildFiles)).joinToString("\n\n") }
+    return rules?.let { listOfNotNull(it, projectChecks(buildFiles), ciChecks(ciFiles)).joinToString("\n\n") }
 }
 
 /**
@@ -400,7 +429,8 @@ fun threadRules(setting: String?, buildFiles: List<String>): String? {
  * and the project's own checks when it names any. An agent that writes prompts for the project
  * reads here which Gradle task proves the work.
  */
-fun printedRules(buildFiles: List<String>): String = listOfNotNull(KMP_RULES, COMPOSE_RULES, projectChecks(buildFiles)).joinToString("\n\n")
+fun printedRules(buildFiles: List<String>, ciFiles: List<String> = emptyList()): String =
+    listOfNotNull(KMP_RULES, COMPOSE_RULES, projectChecks(buildFiles), ciChecks(ciFiles)).joinToString("\n\n")
 
 /**
  * The files, relative to a directory, that say what kind of build lives there. The settings file and the build

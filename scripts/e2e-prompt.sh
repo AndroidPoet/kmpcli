@@ -93,6 +93,14 @@ mkdir "$tmp/new"; (cd "$tmp/new" && echo true | KMPCLI_RULES=on "$bin" >/dev/nul
 check "KMPCLI_RULES=on gives both sets in a directory with no build files" 'grep -q -- "--append-system-prompt # Building a Kotlin Multiplatform app" "$tmp/started" && grep -q "^# Writing Compose code" "$tmp/started"'
 check "kmpcli rules prints both rule sets" '"$bin" rules | grep -q "^## Done means" && "$bin" rules | grep -q "DefaultsVisibility"'
 
+mkdir -p "$tmp/kmp/.github/workflows"
+printf 'jobs:\n  check:\n    steps:\n      - run: ./gradlew detektAll :shared:allTests\n      - run: ./gradlew publish\n' > "$tmp/kmp/.github/workflows/ci.yml"
+: > "$tmp/started"
+(cd "$tmp/kmp/shared" && echo true | "$bin" >/dev/null 2>&1)
+check "a project with a workflow gets the Gradle commands its CI runs" 'grep -q "^## What CI runs" "$tmp/started" && grep -q "gradlew detektAll :shared:allTests" "$tmp/started"'
+check "and not the one that publishes" '! grep -q "gradlew publish" "$tmp/started"'
+check "kmpcli rules prints them there too" '(cd "$tmp/kmp/shared" && "$bin" rules) | grep -q "gradlew detektAll :shared:allTests"'
+rm -rf "$tmp/kmp/.github"
 check "inside a project it ends with that project's checks" '(cd "$tmp/kmp/shared" && "$bin" rules) | grep -q "verifySqlDelightMigration"'
 check "and outside one it has no such section" '! "$bin" rules | grep -q "This project.s checks"'
 

@@ -39,7 +39,7 @@ import platform.posix.stderr
 import kotlin.random.Random
 import kotlin.system.exitProcess
 
-internal const val VERSION = "0.7.28"
+internal const val VERSION = "0.7.29"
 
 /** Lines that arrive this soon after one another were pasted together, not typed. */
 private const val PASTE_WAIT_MILLIS = 30
@@ -67,7 +67,7 @@ private fun run(invocation: Invocation): Int {
     when (invocation) {
         Invocation.Help -> println(USAGE)
         Invocation.Skill -> println(SKILL)
-        Invocation.Rules -> println(printedRules(buildFilesAround(currentDir())))
+        Invocation.Rules -> println(printedRules(buildFilesAround(currentDir()), ciFilesAround(currentDir())))
         Invocation.Version -> println("kmpcli $VERSION")
         is Invocation.Invalid -> {
             fprintf(stderr, "kmpcli: %s\nTry `kmpcli --help`.\n", invocation.message)

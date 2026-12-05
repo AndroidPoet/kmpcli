@@ -2,6 +2,8 @@ package dev.androidpoet.kmpcli
 
 import dev.androidpoet.kmpcli.cli.COMPOSE_RULES
 import dev.androidpoet.kmpcli.cli.KMP_RULES
+import dev.androidpoet.kmpcli.cli.ciChecks
+import dev.androidpoet.kmpcli.cli.ciCommands
 import dev.androidpoet.kmpcli.cli.isComposeBuild
 import dev.androidpoet.kmpcli.cli.isKmpBuild
 import dev.androidpoet.kmpcli.cli.printedRules
@@ -337,6 +339,54 @@ class RulesTest {
 
         assertTrue("`./gradlew ktlintCheck`" in section, section)
         assertTrue("`./gradlew koverVerify`" in section, section)
+    }
+
+    @Test
+    fun test_ciCommands_workflowWithChecksAndARelease_keepsTheChecksOnly() {
+        val workflow = """
+            jobs:
+              check:
+                steps:
+                  - run: ./gradlew detektAll ktlintCheck --continue
+                  - run: |
+                      ./gradlew :shared:allTests   # every target
+                      ./gradlew publishAllPublicationsToMavenCentral
+                  - run: ./gradlew ${'$'}{{ matrix.task }}
+                  # - run: ./gradlew lintDebug
+        """.trimIndent()
+
+        val commands = ciCommands(listOf(workflow, workflow))
+
+        assertEquals(listOf("./gradlew detektAll ktlintCheck --continue", "./gradlew :shared:allTests"), commands)
+    }
+
+    @Test
+    fun test_ciChecks_workflowsWithoutGradle_giveNoSection() {
+        val workflow = "jobs:\n  site:\n    steps:\n      - run: npm run build"
+
+        val section = ciChecks(listOf(workflow))
+
+        assertNull(section)
+    }
+
+    @Test
+    fun test_threadRules_kmpProjectWithAWorkflow_endsWithWhatCiRuns() {
+        val build = "plugins { kotlin(\"multiplatform\") }"
+        val workflow = "      - run: ./gradlew check"
+
+        val rules = threadRules(null, listOf(build), listOf(workflow)).orEmpty()
+
+        assertTrue("## What CI runs" in rules, rules.takeLast(300))
+        assertTrue(rules.endsWith("- `./gradlew check`"), rules.takeLast(300))
+    }
+
+    @Test
+    fun test_threadRules_workflowInAProjectThatGetsNoRules_givesNothing() {
+        val workflow = "      - run: ./gradlew check"
+
+        val rules = threadRules(null, listOf("plugins { java }"), listOf(workflow))
+
+        assertNull(rules)
     }
 
     @Test

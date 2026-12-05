@@ -285,7 +285,7 @@ internal class ThreadRun(
         val claude = environment.firstOrNull { it.startsWith("KMPCLI_AGENT=") }?.substringAfter('=')?.takeIf { it.isNotEmpty() }
         val agent = agentNamed(thread.agent, claude ?: "claude") ?: throw SpawnError("unknown agent ${thread.agent}")
         val setting = environment.firstOrNull { it.startsWith("KMPCLI_RULES=") }?.substringAfter('=')
-        val rules = threadRules(setting, buildFilesAround(thread.cwd))
+        val rules = threadRules(setting, buildFilesAround(thread.cwd), ciFilesAround(thread.cwd))
         val session = agent.session(SessionSpec(thread.mode, thread.model, thread.agentSessionId, thread.cwd, instructions = rules))
         conversation = session.conversation
         process = AgentProcess(session.command.first(), session.command.drop(1), thread.cwd, environment).also { guard?.watch(it.pid) }
@@ -380,9 +380,19 @@ private val SETTINGS_FILES = listOf("settings.gradle.kts", "settings.gradle")
  * says what its modules are built with. The directory with the settings file is that root:
  * a build file above it belongs to something else, and says nothing about this project.
  */
-internal fun buildFilesAround(directory: String): List<String> {
+internal fun buildFilesAround(directory: String): List<String> =
+    levelsOfBuild(directory).flatMap { level -> BUILD_FILES.mapNotNull { file -> readText("$level/$file") } }
+
+/** [directory] and the directories above it, up to the root of the build it is in. */
+private fun levelsOfBuild(directory: String): List<String> {
     val levels = generateSequence(directory) { it.substringBeforeLast('/').takeIf(String::isNotEmpty) }.take(PROJECT_LEVELS).toList()
     val root = levels.indexOfFirst { level -> SETTINGS_FILES.any { readText("$level/$it") != null } }
-    val inBuild = if (root < 0) levels else levels.take(root + 1)
-    return inBuild.flatMap { level -> BUILD_FILES.mapNotNull { file -> readText("$level/$file") } }
+    return if (root < 0) levels else levels.take(root + 1)
+}
+
+private const val WORKFLOWS = ".github/workflows"
+
+/** The workflows of the project that [directory] is in: what its CI runs is what a change has to pass. */
+internal fun ciFilesAround(directory: String): List<String> = levelsOfBuild(directory).flatMap { level ->
+    fileNames("$level/$WORKFLOWS").filter { it.endsWith(".yml") || it.endsWith(".yaml") }.mapNotNull { readText("$level/$WORKFLOWS/$it") }
 }
