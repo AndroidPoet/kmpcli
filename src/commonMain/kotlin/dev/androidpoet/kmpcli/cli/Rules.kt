@@ -392,9 +392,9 @@ private val STEP_KEYS = listOf("run:", "command:", "script:")
  * business shipping, and one that writes a baseline again has made its own change pass.
  */
 private val NOT_A_CHECK = Regex(
-    "publish|upload|deploy|promote|release|sign|secret|firebase|fastlane|Dump|Baseline|recordPaparazzi|recordRoborazzi|" +
-        "updateKotlinAbi|updateLegacyAbi|ScreenshotTest",
-    RegexOption.IGNORE_CASE,
+    "(?i:publish|upload|deploy|promote|release|secret|firebase|fastlane)|" +
+        "(^|[ :])sign|Sign[A-Z]|[sS]igning|" +
+        "Dump|Baseline|recordPaparazzi|recordRoborazzi|updateKotlinAbi|updateLegacyAbi|update\\w*ScreenshotTest",
 )
 
 /** A command that ends a line with a backslash goes on in the next line. */
@@ -441,7 +441,8 @@ fun ciCommands(ciFiles: List<String>): List<String> = ciFiles
  */
 fun ciChecks(ciFiles: List<String>): String? = ciCommands(ciFiles).takeIf { it.isNotEmpty() }?.let { commands ->
     "## What CI runs\n\nThe project's CI configuration runs these. The change is not done until the ones that cover\n" +
-        "the module you changed pass on your machine:\n\n" + commands.joinToString("\n") { "- `$it`" }
+        "the module you changed pass on your machine. One that needs what the machine lacks (a device, an\n" +
+        "emulator) you name in your report instead:\n\n" + commands.joinToString("\n") { "- `$it`" }
 }
 
 /**

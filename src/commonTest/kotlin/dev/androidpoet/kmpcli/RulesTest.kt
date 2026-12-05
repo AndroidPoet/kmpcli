@@ -417,6 +417,21 @@ class RulesTest {
     }
 
     @Test
+    fun test_ciCommands_checkWhoseNameOnlyLooksLikeShipping_isKept() {
+        val workflow = """
+            - run: ./gradlew :designsystem:testDebugUnitTest
+            - run: ./gradlew validateDebugScreenshotTest
+            - run: ./gradlew updateDebugScreenshotTest
+            - run: ./gradlew signReleaseBundle
+            - run: ./gradlew :app:validateSigningDebug
+        """.trimIndent()
+
+        val commands = ciCommands(listOf(workflow))
+
+        assertEquals(listOf("./gradlew :designsystem:testDebugUnitTest", "./gradlew validateDebugScreenshotTest"), commands)
+    }
+
+    @Test
     fun test_ciChecks_workflowsWithoutGradle_giveNoSection() {
         val workflow = "jobs:\n  site:\n    steps:\n      - run: npm run build"
 
