@@ -494,7 +494,7 @@ class RulesTest {
     fun test_kmpRules_sourceSetsSection_namesWhatTheJvmGaveAndCommonLacks() {
         val sourceSets = KMP_RULES.substringAfter("## Source sets").substringBefore("## Kotlin")
 
-        val names = listOf("`String.format`", "`synchronized`", "`java.util.UUID`", "`kotlin.uuid.Uuid`", "`Mutex`")
+        val names = listOf("`String.format`", "`synchronized`", "`java.util.UUID`", "`kotlin.uuid.Uuid`", "`Mutex`", "ExperimentalUuidApi")
 
         names.forEach { assertTrue(it in sourceSets, it) }
     }

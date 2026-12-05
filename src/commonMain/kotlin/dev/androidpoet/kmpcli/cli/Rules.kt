@@ -77,7 +77,7 @@ build-logic/
   not for whole classes.
 - What the JVM gave for free is not in `commonMain`: no `String.format`, `synchronized`, `Thread`
   or `java.util.UUID`. Use string templates and `padStart`, a `Mutex`, coroutines, and
-  `kotlin.uuid.Uuid`.
+  `kotlin.uuid.Uuid` (stable from Kotlin 2.4; before it, `@OptIn(ExperimentalUuidApi::class)`).
 - Use the default hierarchy (`iosMain`, `appleMain`, `nativeMain`); do not wire `dependsOn` by hand.
 - Before adding a library to `commonMain`, check that it publishes every target the module
   declares. Do not add or remove a target unless you were asked to.
