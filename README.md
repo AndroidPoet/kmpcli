@@ -201,7 +201,7 @@ kmpcli -r 59c7 "and the docs" resume a thread by id prefix
 kmpcli -d "run the tests"     run the prompt in the background and return at once
 kmpcli skill                  print a skill file that teaches another agent to use kmpcli
 kmpcli rules                  print the rules for building a KMP app and writing Compose code
-                              (inside a project, with the Gradle tasks of its own checks)
+                              (inside a project, with its own checks and what its CI runs)
 kmpcli ls [--all] [--json]    list threads; running ones are marked; --json is for scripts and agents
 kmpcli stop <id> | --all      stop a running turn, or every thread and the background service
 kmpcli show [id]              print a transcript
