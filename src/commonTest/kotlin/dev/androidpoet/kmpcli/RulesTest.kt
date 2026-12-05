@@ -283,6 +283,33 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_markerInACommentOnly_givesNothing() {
+        val build = listOf("kotlin {\n    // explicitApi()\n}", "# detekt = { id = \"io.gitlab.arturbosch.detekt\" }")
+
+        val section = projectChecks(build)
+
+        assertEquals(null, section)
+    }
+
+    @Test
+    fun test_projectChecks_allWarningsAsErrorsSetToFalse_givesNothing() {
+        val build = listOf("compilerOptions { allWarningsAsErrors.set(false) }", "kotlinOptions.allWarningsAsErrors = false")
+
+        val section = projectChecks(build)
+
+        assertEquals(null, section)
+    }
+
+    @Test
+    fun test_projectChecks_pluginNamedWithApplyFalse_stillBringsItsCheck() {
+        val build = listOf("plugins { id(\"io.gitlab.arturbosch.detekt\") version \"1.23.7\" apply false }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("`./gradlew detekt`" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 
