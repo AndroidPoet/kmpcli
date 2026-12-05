@@ -189,15 +189,25 @@ fun Avatar(
 - You say which commands you ran and what they printed. If you could not run one, say so.
 """.trim()
 
+/** How a line that is only a comment starts, in a Gradle script and in a version catalog. */
+private val COMMENT_STARTS = listOf("//", "/*", "*", "#")
+
+/**
+ * The lines of a build file's [text] that are not comments, each without the comment that ends it. What a build
+ * has commented out it does not use. The space before `//` keeps the address of a repository whole.
+ */
+private fun liveLines(text: String): List<String> =
+    text.lines().map { it.trim().substringBefore(" //") }.filterNot { line -> COMMENT_STARTS.any(line::startsWith) }
+
 private val KMP_MARKERS = listOf("org.jetbrains.kotlin.multiplatform", "kotlin(\"multiplatform\")", "kotlinMultiplatform")
 
 /** Whether a Gradle build file or version catalog with this [text] belongs to a Kotlin Multiplatform build. */
-fun isKmpBuild(text: String): Boolean = KMP_MARKERS.any { it in text }
+fun isKmpBuild(text: String): Boolean = liveLines(text).any { line -> KMP_MARKERS.any { it in line } }
 
 private val COMPOSE_MARKERS = listOf("org.jetbrains.compose", "androidx.compose", "org.jetbrains.kotlin.plugin.compose")
 
 /** Whether a Gradle build file or version catalog with this [text] belongs to a build that uses Compose. */
-fun isComposeBuild(text: String): Boolean = COMPOSE_MARKERS.any { it in text }
+fun isComposeBuild(text: String): Boolean = liveLines(text).any { line -> COMPOSE_MARKERS.any { it in line } }
 
 /**
  * The rules for an agent whose thread works in a project with these [buildFiles] (their text),
@@ -309,9 +319,6 @@ private val CHECK_MARKERS = listOf(
         "schemas (`room { schemaDirectory(...) }`), build the module and commit the schema file it writes",
 )
 
-/** How a line that is only a comment starts, in a Gradle script and in a version catalog. */
-private val COMMENT_STARTS = listOf("//", "/*", "*", "#")
-
 /**
  * Whether [line] names [marker] to switch it off. Only a compiler flag is set to a value; a plugin that the
  * root build names with `apply false` is one that its modules apply.
@@ -324,7 +331,7 @@ private fun turnsOff(line: String, marker: String): Boolean = marker == "allWarn
  * skipped; a command it is told to run fails.
  */
 fun projectChecks(buildFiles: List<String>): String? {
-    val lines = buildFiles.flatMap { it.lines() }.map { it.trim() }.filterNot { line -> COMMENT_STARTS.any(line::startsWith) }
+    val lines = buildFiles.flatMap(::liveLines)
     val checks = CHECK_MARKERS.filter { (marker, _) -> lines.any { marker in it && !turnsOff(it, marker) } }.map { it.second }.distinct()
     if (checks.isEmpty()) return null
     return "## This project's checks\n\nThe build names these. Run each one that the module you changed applies, " +

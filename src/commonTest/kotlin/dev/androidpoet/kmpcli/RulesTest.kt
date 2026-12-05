@@ -2,6 +2,7 @@ package dev.androidpoet.kmpcli
 
 import dev.androidpoet.kmpcli.cli.COMPOSE_RULES
 import dev.androidpoet.kmpcli.cli.KMP_RULES
+import dev.androidpoet.kmpcli.cli.isComposeBuild
 import dev.androidpoet.kmpcli.cli.isKmpBuild
 import dev.androidpoet.kmpcli.cli.printedRules
 import dev.androidpoet.kmpcli.cli.projectChecks
@@ -307,6 +308,24 @@ class RulesTest {
         val section = projectChecks(build).orEmpty()
 
         assertTrue("`./gradlew detekt`" in section, section)
+    }
+
+    @Test
+    fun test_isKmpBuild_pluginCommentedOut_isFalse() {
+        val build = "plugins {\n    // kotlin(\"multiplatform\")\n    kotlin(\"jvm\") // was kotlin(\"multiplatform\")\n}"
+
+        val kmp = isKmpBuild(build)
+
+        assertFalse(kmp)
+    }
+
+    @Test
+    fun test_isComposeBuild_markerAfterARepositoryAddress_isTrue() {
+        val build = "maven(\"https://maven.pkg.jetbrains.space/public/p/compose/dev\"); id(\"org.jetbrains.compose\")"
+
+        val compose = isComposeBuild(build)
+
+        assertTrue(compose)
     }
 
     @Test
