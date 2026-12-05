@@ -126,9 +126,9 @@ has no task to run (Room, kotlinx.serialization, Koin, Ktor, the two compiler se
 its own heading, as what the build means for a change.
 
 **What CI runs.** When the repository has CI configuration (`.github/workflows`, CircleCI, GitLab
-CI, Bitrise), the rules also end with the commands it runs, as written there: Gradle (`./gradlew :shared:desktopTest
-:androidApp:assembleDebug`) and the repository's own scripts (`./verify`). Commands that publish,
-sign or deploy are left out.
+CI, Bitrise), the rules also end with the commands it runs, as written there: Gradle (`./gradlew
+:shared:desktopTest :androidApp:assembleDebug`) and the repository's own scripts (`./verify`).
+Commands that publish, sign or deploy are left out.
 
 Claude Code gets the rules added to its instructions. An agent driven through ACP (Gemini,
 OpenCode) has no place for instructions, so it gets them in front of the first prompt of a
@@ -221,10 +221,10 @@ echo "summarise this repo" | kmpcli     one prompt, then exit (approvals are den
 In a terminal the agent's Markdown is styled as it streams: headings and `**bold**` are bold, inline
 code is coloured, fenced code is left as written. Piped output is the agent's text unchanged.
 
-At the prompt: `/help`, `/mode <mode>`, `/model <name>` (from the next turn on), `/diff`, `/undo`, `/quit`, Ctrl-D. A prompt can have several lines: end a
-line with `\` to continue on the next, or paste them all at once. A command takes one line: a
-paste of several lines that starts with one is not sent. A line that starts with a path is a
-prompt, `/tmp is full` included.
+At the prompt: `/help`, `/mode <mode>`, `/model <name>` (from the next turn on), `/diff`, `/undo`,
+`/quit`, Ctrl-D. A prompt can have several lines: end a line with `\` to continue on the next, or
+paste them all at once. A command takes one line: a paste of several lines that starts with one is
+not sent. A line that starts with a path is a prompt, `/tmp is full` included.
 
 ## Agents
 
@@ -236,11 +236,11 @@ kmpcli --agent opencode "..."               OpenCode (`opencode acp`)
 kmpcli --agent "acp:goose acp" "..."        any other agent that speaks ACP, by its command line
 ```
 
-Everything but Claude Code is driven through the [Agent Client Protocol](https://agentclientprotocol.com).
-An ACP agent asks before it acts and kmpcli answers, so the permission modes work the same for
-every agent, and `/mode` takes effect at once. A thread is resumed in a new process only if the
-agent can reload sessions; otherwise kmpcli says so and starts a new conversation. `--model` works
-for Claude Code and Gemini CLI.
+Everything but Claude Code is driven through the [Agent Client
+Protocol](https://agentclientprotocol.com). An ACP agent asks before it acts and kmpcli answers, so
+the permission modes work the same for every agent, and `/mode` takes effect at once. A thread is
+resumed in a new process only if the agent can reload sessions; otherwise kmpcli says so and starts
+a new conversation. `--model` works for Claude Code and Gemini CLI.
 
 ## Background service
 
@@ -249,7 +249,8 @@ every thread log; it exits by itself a few seconds after nothing is open or runn
 only attaches to a thread: it sends what you type and prints what the thread does.
 
 - Ctrl-\ or closing the terminal leaves a running turn running. `kmpcli -r <id>` attaches again and
-  shows the turn from its prompt on; with piped input it waits for the turn and exits with its result.
+  shows the turn from its prompt on; with piped input it waits for the turn and exits with its
+  result.
 - `kmpcli -d` starts a turn without attaching, so one terminal can start several threads.
 - A thread that finishes, fails or needs an approval while no terminal shows it tells you with a
   macOS notification. `KMPCLI_NOTIFY=off` turns that off; `KMPCLI_NOTIFY=<program>` runs the program
@@ -263,14 +264,17 @@ only attaches to a thread: it sends what you type and prints what the thread doe
 - A turn started without a person (piped input) belongs to that kmpcli process: if the process is
   killed, the turn is stopped. `-d` is the way to start one that stays.
 - `kmpcli stop <id>` asks the agent to stop and ends its process only if the turn is still running
-  two seconds later, so a thread that stops when asked keeps its process. A second Ctrl-C does not wait.
-- A second small process (`kmpcli internal-guard`) stops the agents if the service is killed or crashes.
+  two seconds later, so a thread that stops when asked keeps its process. A second Ctrl-C does not
+  wait.
+- A second small process (`kmpcli internal-guard`) stops the agents if the service is killed or
+  crashes.
 - The socket is made for your user only, and the service turns away a connection from any other
   user. The environment a terminal sends stays in the service's memory and is never written to disk.
 - The working tree is checkpointed by a separate short-lived process, so git being slow in one
   large repository does not hold up the other threads. A turn's `done` line appears when the agent
   finishes; `changed N files` follows when the checkpoint is ready.
-- A newer kmpcli replaces an older service if that service has no thread open, and otherwise says so.
+- A newer kmpcli replaces an older service if that service has no thread open, and otherwise says
+  so.
 
 In a git repository every turn is checkpointed: the whole working tree, untracked files included,
 is committed through a private index to a hidden ref (`refs/kmpcli/<thread>/…`). Your index, HEAD
@@ -305,8 +309,9 @@ scripts/e2e-prompt.sh <binary>              # the interactive prompt, typed on a
 - `src/commonMain` — pure Kotlin, no I/O: the event model, one conversation state machine per
   protocol (Claude Code's stream-json, and ACP), the agent table, the terminal renderer, argument
   parsing, and the messages a terminal and the service exchange (`service/Protocol.kt`).
-- `src/nativeMain` — POSIX: the service's loop (`Service.kt`), one thread inside it (`ThreadRun.kt`),
-  the terminal's side (`Client.kt`), the agent child process, sockets, files and signals.
+- `src/nativeMain` — POSIX: the service's loop (`Service.kt`), one thread inside it
+  (`ThreadRun.kt`), the terminal's side (`Client.kt`), the agent child process, sockets, files and
+  signals.
 - `src/nativeInterop/cinterop/spawn.def` — what Kotlin's `platform.posix` omits on macOS:
   `posix_spawn`, the executable's path, Unix socket addresses.
 
