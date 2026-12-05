@@ -170,8 +170,11 @@ fun Avatar(
 - Use fakes written by hand for your interfaces: most mocking libraries are JVM-only.
 - A bug fix comes with the test that fails without it.
 - A test task is named for its target: `jvmTest` (`desktopTest` for `jvm("desktop")`),
-  `iosSimulatorArm64Test`, `wasmJsTest`; on Android `testDebugUnitTest`, or `testAndroidHostTest`
-  in a module on `com.android.kotlin.multiplatform.library`. `:<module>:check` runs all of them.
+  `iosSimulatorArm64Test`, `wasmJsTest`; on Android `testDebugUnitTest`. `:<module>:check` runs
+  all of them.
+- A module on `com.android.kotlin.multiplatform.library` has `testAndroidHostTest` instead, and
+  only when its `android {}` block turns host tests on (`withHostTest {}`). Without that, tests
+  in `androidHostTest` are never run and no task fails: turn it on before you add one.
 - Tests that pass on the JVM prove nothing for iOS: common code can call what only the JVM has.
   Run the iOS tests too when you changed `commonMain` or `iosMain` (`iosSimulatorArm64Test`).
 

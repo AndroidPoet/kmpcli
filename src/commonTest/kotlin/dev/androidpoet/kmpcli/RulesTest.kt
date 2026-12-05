@@ -376,6 +376,16 @@ class RulesTest {
     }
 
     @Test
+    fun test_kmpRules_testsSection_saysHostTestsMustBeTurnedOn() {
+        val tests = KMP_RULES.substringAfter("## Tests").substringBefore("## Done means")
+
+        val rule = tests.substringAfter("`testAndroidHostTest`")
+
+        assertTrue("`withHostTest {}`" in rule, rule)
+        assertTrue("never run" in rule, rule)
+    }
+
+    @Test
     fun test_kmpRules_kotlinSection_forbidsSilencingLints() {
         val kotlin = KMP_RULES.substringAfter("## Kotlin").substringBefore("## Platform code")
 
