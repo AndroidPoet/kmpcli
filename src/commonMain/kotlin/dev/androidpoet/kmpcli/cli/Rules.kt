@@ -355,7 +355,7 @@ private val CHECK_MARKERS = listOf(
         "and fails there with \"Failed to find HTTP client engine implementation\"",
     "io.insert-koin" to
         "Koin: a definition that is missing fails when the app starts, not when it compiles. Where the project has a " +
-        "test that calls `verify()` or `checkModules()`, run it after you change a Koin module; say so if it has none",
+        "test that calls `verify()` (`checkModules()` in older code), run it after you change a Koin module; say so if it has none",
     "androidx.room" to
         "Room: a changed entity needs a higher database version and a migration (or an `AutoMigration`); the same " +
         "version with another schema fails when the app opens a database it made before. Where the build exports " +
@@ -422,6 +422,9 @@ private val CI_COMMAND = Regex("""^(\./[A-Za-z0-9_./-]+|gradle)((?:\s+[^#|&;>"']
 /** What comes before the command of a step, in GitHub's workflows and in CircleCI's and GitLab's configuration. */
 private val STEP_KEYS = listOf("run:", "command:", "script:")
 
+/** Bitrise runs Gradle through a step that is given the tasks, not a command line. */
+private const val BITRISE_GRADLE_TASK = "gradle_task:"
+
 /**
  * A workflow publishes and signs too, and writes baselines to compare them. Those are not checks: an agent has no
  * business shipping, and one that writes a baseline again has made its own change pass.
@@ -466,7 +469,10 @@ private fun isCheck(command: String): Boolean {
  */
 fun ciCommands(ciFiles: List<String>): List<String> = ciFiles
     .flatMap { liveLines(it.replace(CONTINUED_LINE, " ")) }
-    .mapNotNull { line -> CI_COMMAND.find(STEP_KEYS.fold(line.removePrefix("- ")) { rest, key -> rest.removePrefix(key) }.trim()) }
+    .map { line -> STEP_KEYS.fold(line.removePrefix("- ")) { rest, key -> rest.removePrefix(key) }.trim() }
+    .mapNotNull { step ->
+        CI_COMMAND.find(if (step.startsWith(BITRISE_GRADLE_TASK)) "gradle " + step.removePrefix(BITRISE_GRADLE_TASK) else step)
+    }
     .map { match -> (match.groupValues[1].replace(Regex("^gradle$"), "./gradlew") + " " + match.groupValues[2].trim()).trim() }
     .map { command -> command.split(' ').filter { it.isNotEmpty() && it !in SENDS_THE_BUILD_AWAY }.joinToString(" ") }
     .filter(::isCheck)

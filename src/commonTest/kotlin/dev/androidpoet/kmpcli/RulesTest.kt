@@ -439,6 +439,26 @@ class RulesTest {
     }
 
     @Test
+    fun test_ciCommands_bitriseConfiguration_givesTheTasksOfItsGradleStep() {
+        val bitrise = """
+            workflows:
+              primary:
+                steps:
+                - gradle-runner@2:
+                    inputs:
+                    - gradle_task: testDebugUnitTest lintDebug
+                - script@1:
+                    inputs:
+                    - content: |
+                        ./gradlew detekt
+        """.trimIndent()
+
+        val commands = ciCommands(listOf(bitrise))
+
+        assertEquals(listOf("./gradlew testDebugUnitTest lintDebug", "./gradlew detekt"), commands)
+    }
+
+    @Test
     fun test_ciChecks_workflowsWithoutGradle_giveNoSection() {
         val workflow = "jobs:\n  site:\n    steps:\n      - run: npm run build"
 
@@ -494,7 +514,7 @@ class RulesTest {
         val section = projectChecks(listOf(catalog)).orEmpty()
 
         assertTrue("fails when the app starts" in section, section)
-        assertTrue("`verify()` or `checkModules()`" in section, section)
+        assertTrue("`verify()` (`checkModules()` in older code)" in section, section)
     }
 
     @Test
