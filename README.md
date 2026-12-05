@@ -123,8 +123,8 @@ named for the `Debug` variant has the flavor in its name in a build with product
 module on `com.android.kotlin.multiplatform.library` has a `lint` task only when it also applies
 `com.android.lint`. kmpcli does not run them itself.
 
-**What CI runs.** When the repository has workflows in `.github/workflows`, the rules also end
-with the commands those run, as written there: Gradle (`./gradlew :shared:desktopTest
+**What CI runs.** When the repository has CI configuration (`.github/workflows`, CircleCI, GitLab
+CI, Bitrise), the rules also end with the commands it runs, as written there: Gradle (`./gradlew :shared:desktopTest
 :androidApp:assembleDebug`) and the repository's own scripts (`./verify`). Commands that publish,
 sign or deploy are left out.
 

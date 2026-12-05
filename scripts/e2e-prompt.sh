@@ -101,6 +101,13 @@ check "a project with a workflow gets the Gradle commands its CI runs" 'grep -q 
 check "and not the one that publishes" '! grep -q "gradlew publish" "$tmp/started"'
 check "kmpcli rules prints them there too" '(cd "$tmp/kmp/shared" && "$bin" rules) | grep -q "gradlew detektAll :shared:allTests"'
 rm -rf "$tmp/kmp/.github"
+# The workflows are at the root of the repository, which a build may be below; in a worktree .git is a file.
+mkdir -p "$tmp/repo/.git" "$tmp/repo/.github/workflows" "$tmp/repo/app" "$tmp/tree/.circleci"
+echo '      - run: ./gradlew :app:jvmTest' > "$tmp/repo/.github/workflows/ci.yml"
+echo 'plugins { kotlin("multiplatform") }' > "$tmp/repo/app/build.gradle.kts"; : > "$tmp/repo/app/settings.gradle.kts"
+check "a build below the root of its repository gets that repository's workflows" '(cd "$tmp/repo/app" && "$bin" rules) | grep -q "gradlew :app:jvmTest"'
+echo 'gitdir: /somewhere' > "$tmp/tree/.git"; echo '          command: ./gradlew check' > "$tmp/tree/.circleci/config.yml"
+check "CircleCI's configuration is read too, also where .git is a file" '(cd "$tmp/tree" && "$bin" rules) | grep -q "gradlew check"'
 check "inside a project it ends with that project's checks" '(cd "$tmp/kmp/shared" && "$bin" rules) | grep -q "verifySqlDelightMigration"'
 check "and outside one it has no such section" '! "$bin" rules | grep -q "This project.s checks"'
 

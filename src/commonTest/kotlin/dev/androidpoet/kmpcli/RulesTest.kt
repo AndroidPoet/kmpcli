@@ -379,6 +379,16 @@ class RulesTest {
     }
 
     @Test
+    fun test_ciCommands_circleCiAndGitLabConfiguration_giveTheirCommands() {
+        val circle = "jobs:\n  build:\n    steps:\n      - run:\n          name: Test\n          command: ./gradlew :shared:allTests"
+        val gitlab = "test:\n  script:\n    - ./gradlew detekt\n    - ./gradlew uploadArchives"
+
+        val commands = ciCommands(listOf(circle, gitlab))
+
+        assertEquals(listOf("./gradlew :shared:allTests", "./gradlew detekt"), commands)
+    }
+
+    @Test
     fun test_ciChecks_workflowsWithoutGradle_giveNoSection() {
         val workflow = "jobs:\n  site:\n    steps:\n      - run: npm run build"
 

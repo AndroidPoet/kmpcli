@@ -392,6 +392,9 @@ private fun levelsOfBuild(directory: String): List<String> {
 
 private const val WORKFLOWS = ".github/workflows"
 
+/** Where the CI systems that keep their configuration in one file have it. */
+private val OTHER_CI_FILES = listOf(".circleci/config.yml", ".gitlab-ci.yml", "bitrise.yml")
+
 /**
  * The workflows of the project that [directory] is in: what its CI runs is what a change has to pass. They
  * are at the root of the repository, which may be above the root of the build.
@@ -401,8 +404,7 @@ internal fun ciFilesAround(directory: String): List<String> {
     val repository = levels.firstOrNull { ".git" in fileNames(it) }
     val searched = if (repository != null) listOf(repository) else levelsOfBuild(directory)
     return searched.flatMap { level ->
-        fileNames("$level/$WORKFLOWS").filter {
-            it.endsWith(".yml") || it.endsWith(".yaml")
-        }.mapNotNull { readText("$level/$WORKFLOWS/$it") }
+        val workflows = fileNames("$level/$WORKFLOWS").filter { it.endsWith(".yml") || it.endsWith(".yaml") }.map { "$WORKFLOWS/$it" }
+        (workflows + OTHER_CI_FILES).mapNotNull { readText("$level/$it") }
     }
 }
