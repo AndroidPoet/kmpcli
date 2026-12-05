@@ -509,6 +509,15 @@ class RulesTest {
     }
 
     @Test
+    fun test_kmpRules_composeSection_saysInsetsComeFromTheSystemNotFromANumber() {
+        val compose = KMP_RULES.substringAfter("## Compose Multiplatform").substringBefore("## Architecture")
+
+        val names = listOf("edge to edge", "`WindowInsets.safeDrawing`", "never hard-code the height of a status bar")
+
+        names.forEach { assertTrue(it in compose, it) }
+    }
+
+    @Test
     fun test_kmpRules_kotlinSection_forbidsSilencingLints() {
         val kotlin = KMP_RULES.substringAfter("## Kotlin").substringBefore("## Platform code")
 

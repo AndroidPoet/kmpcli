@@ -153,6 +153,9 @@ fun Avatar(
 - They live in `src/commonMain/composeResources/` (`values/strings.xml`, `drawable/`, `font/`).
   `Res.string.x` is generated from the files: after you add one it is unresolved until
   `./gradlew :<module>:generateResourceAccessorsForCommonMain` or the next build has run.
+- A screen draws edge to edge on Android and on iOS. Apply the padding that `Scaffold` hands its
+  content, or `WindowInsets.safeDrawing`; never hard-code the height of a status bar, a notch or
+  a home indicator.
 - Previews are `private`.
 - When the project uses Compose, the full list of Compose rules follows this text.
 
