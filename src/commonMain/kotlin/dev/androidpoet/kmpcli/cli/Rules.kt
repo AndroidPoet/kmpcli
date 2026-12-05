@@ -320,6 +320,23 @@ private val CHECK_MARKERS = listOf(
 )
 
 /**
+ * The Maven coordinates of the plugins whose id is not part of them. The build of the convention plugins, and a
+ * catalog that lists a plugin as a library for it, name a plugin by its coordinates only.
+ */
+private val PLUGIN_COORDINATES = mapOf(
+    "org.jlleitschuh.gradle.ktlint" to "org.jlleitschuh.gradle:ktlint-gradle",
+    "org.jmailen.kotlinter" to "org.jmailen.gradle:kotlinter-gradle",
+    "org.jetbrains.kotlinx.binary-compatibility-validator" to "org.jetbrains.kotlinx:binary-compatibility-validator",
+    "org.jetbrains.kotlinx.kover" to "org.jetbrains.kotlinx:kover-gradle-plugin",
+    "com.autonomousapps.dependency-analysis" to "com.autonomousapps:dependency-analysis-gradle-plugin",
+    "com.squareup.sort-dependencies" to "com.squareup:sort-dependencies-gradle-plugin",
+    "com.github.skydoves.compose.stability.analyzer" to "com.github.skydoves:compose-stability-gradle",
+)
+
+/** Every way a build file may name the plugin with the id [marker]. */
+private fun namesOf(marker: String): List<String> = listOfNotNull(marker, PLUGIN_COORDINATES[marker])
+
+/**
  * Whether [line] names [marker] to switch it off. Only a compiler flag is set to a value; a plugin that the
  * root build names with `apply false` is one that its modules apply.
  */
@@ -332,7 +349,10 @@ private fun turnsOff(line: String, marker: String): Boolean = marker == "allWarn
  */
 fun projectChecks(buildFiles: List<String>): String? {
     val lines = buildFiles.flatMap(::liveLines)
-    val checks = CHECK_MARKERS.filter { (marker, _) -> lines.any { marker in it && !turnsOff(it, marker) } }.map { it.second }.distinct()
+    val checks = CHECK_MARKERS
+        .filter { (marker, _) -> lines.any { line -> namesOf(marker).any { it in line } && !turnsOff(line, marker) } }
+        .map { it.second }
+        .distinct()
     if (checks.isEmpty()) return null
     return "## This project's checks\n\nThe build names these. Run each one that the module you changed applies, " +
         "and fix what it\nreports, before you say the work is done. Where CI runs one under another task name\n" +

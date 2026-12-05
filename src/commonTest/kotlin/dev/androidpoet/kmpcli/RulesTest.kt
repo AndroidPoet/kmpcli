@@ -329,6 +329,17 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_pluginNamedByItsCoordinatesOnly_bringsItsCheck() {
+        val conventions = "dependencies {\n    compileOnly(\"org.jlleitschuh.gradle:ktlint-gradle:12.1.0\")\n}"
+        val catalog = "kover-plugin = { module = \"org.jetbrains.kotlinx:kover-gradle-plugin\", version.ref = \"kover\" }"
+
+        val section = projectChecks(listOf(conventions, catalog)).orEmpty()
+
+        assertTrue("`./gradlew ktlintCheck`" in section, section)
+        assertTrue("`./gradlew koverVerify`" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 
