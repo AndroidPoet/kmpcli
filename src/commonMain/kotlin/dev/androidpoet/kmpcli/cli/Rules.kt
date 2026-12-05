@@ -108,6 +108,7 @@ build-logic/
   a second time in Swift.
 - iOS: a function that Swift calls and that can throw is annotated `@Throws(...)` with the
   exceptions it throws. Without it the exception does not reach Swift's `catch`: it ends the app.
+  That holds for a `suspend` function too, which by itself passes on only `CancellationException`.
 - Do not change `minSdk`, `compileSdk`, `targetSdk`, the iOS deployment target or the
   application id unless you were asked to.
 
@@ -155,7 +156,7 @@ fun Avatar(
   `./gradlew :<module>:generateResourceAccessorsForCommonMain` or the next build has run.
 - A screen draws edge to edge on Android and on iOS. Apply the padding that `Scaffold` hands its
   content, or `WindowInsets.safeDrawing`; never hard-code the height of a status bar, a notch or
-  a home indicator.
+  a home indicator. An Android activity that targets an SDK below 35 calls `enableEdgeToEdge()`.
 - Previews are `private`.
 - When the project uses Compose, the full list of Compose rules follows this text.
 

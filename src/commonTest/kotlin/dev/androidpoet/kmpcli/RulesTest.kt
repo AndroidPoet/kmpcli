@@ -506,13 +506,15 @@ class RulesTest {
         val rule = platform.substringAfter("`@Throws(...)`")
 
         assertTrue("it ends the app" in rule, rule)
+        assertTrue("only `CancellationException`" in rule, rule)
     }
 
     @Test
     fun test_kmpRules_composeSection_saysInsetsComeFromTheSystemNotFromANumber() {
         val compose = KMP_RULES.substringAfter("## Compose Multiplatform").substringBefore("## Architecture")
 
-        val names = listOf("edge to edge", "`WindowInsets.safeDrawing`", "never hard-code the height of a status bar")
+        val names =
+            listOf("edge to edge", "`WindowInsets.safeDrawing`", "never hard-code the height of a status bar", "`enableEdgeToEdge()`")
 
         names.forEach { assertTrue(it in compose, it) }
     }
