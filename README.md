@@ -111,8 +111,8 @@ Android Gradle plugin, the Compose Rules linter, a public API check (the binary 
 validator or Kotlin's own `abiValidation`), Kover, a screenshot test tool (Roborazzi,
 Paparazzi, Compose Preview Screenshot Testing), a dependency check (Dependency Guard,
 sort-dependencies, Licensee), SQLDelight or Room, the rules end with the commands that run them
-(`./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew apiCheck`, `./gradlew koverVerify`, ...) and the ones that fix formatting (`ktlintFormat`, `spotlessApply`,
-`formatKotlin`). Reference screenshots are recorded again only when the task was to change how a
+(`./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew apiCheck`, `./gradlew koverVerify`, ...)
+and the ones that fix formatting (`ktlintFormat`, `spotlessApply`, `formatKotlin`). Reference screenshots are recorded again only when the task was to change how a
 screen looks, and the dependency baseline only when it was to change dependencies; a license
 the build does not allow is reported, not allowed. For Room the agent is told that a changed
 entity needs a higher database version, a migration and the exported schema file. The agent is
