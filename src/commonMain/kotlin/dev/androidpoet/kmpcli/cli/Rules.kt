@@ -229,6 +229,14 @@ private fun flavoredTasks(task: String): String =
     "A task with `Debug` in its name is for a build without product flavors. With them the flavor\ncomes before it " +
         "(`${task.replaceFirst("Debug", "FreeDebug")}`); `./gradlew tasks --all` lists the names the build has."
 
+/**
+ * The report is advice: the task fails only where the build asks it to, so a green run does not mean a clean one.
+ */
+private const val DEPENDENCY_HEALTH =
+    "dependency health: `./gradlew buildHealth` (`:<module>:projectHealth` for one module) names a dependency that is " +
+        "declared and not used, used and not declared, or `api` where `implementation` would do. It fails only where " +
+        "the build sets `severity(\"fail\")`, so read what it prints about the dependencies you touched"
+
 private val CHECK_MARKERS = listOf(
     "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck` (`ktlintFormat` fixes what it can)",
     "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck` (`spotlessApply` fixes the formatting)",
@@ -259,9 +267,15 @@ private val CHECK_MARKERS = listOf(
         "a dependency. If you were asked to change dependencies, run `dependencyGuardBaseline` and say that you did",
     "com.squareup.sort-dependencies" to
         "dependency order: `./gradlew checkSortDependencies` (`sortDependencies` puts them in order)",
+    "com.autonomousapps.dependency-analysis" to DEPENDENCY_HEALTH,
+    "com.autonomousapps.build-health" to DEPENDENCY_HEALTH,
     "app.cash.licensee" to
         "licenses: `./gradlew licensee`, which fails when a dependency you added has a license the build does not " +
         "allow. Say which one it is; do not add the license to the allowed ones yourself",
+    "com.github.skydoves.compose.stability.analyzer" to
+        "Compose stability: `./gradlew stabilityCheck`, which fails when the stability of a composable's parameters " +
+        "is no longer what the `.stability` file records. Make the type stable again; if the change was asked for, " +
+        "run `stabilityDump` and say that you did",
     "app.cash.sqldelight" to
         "SQLDelight: `./gradlew verifySqlDelightMigration`, which fails when the migrations (`.sqm`) do not end at " +
         "the schema the `.sq` files now describe. Where the project keeps migrations, a changed table needs a new one",

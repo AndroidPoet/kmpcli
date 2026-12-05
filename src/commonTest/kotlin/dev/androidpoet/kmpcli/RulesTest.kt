@@ -233,6 +233,26 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_dependencyAnalysis_saysAGreenRunIsNotACleanOne() {
+        val build = listOf("plugins { id(\"com.autonomousapps.dependency-analysis\") }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("`./gradlew buildHealth` (`:<module>:projectHealth`" in section, section)
+        assertTrue("fails only where" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_stabilityAnalyzer_namesTheCheckAndItsBaseline() {
+        val catalog = "stability = { id = \"com.github.skydoves.compose.stability.analyzer\", version = \"0.7.2\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("`./gradlew stabilityCheck`" in section, section)
+        assertTrue("`stabilityDump` and say that you did" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 
