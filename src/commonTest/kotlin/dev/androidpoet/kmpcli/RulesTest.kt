@@ -520,6 +520,25 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_ktorClient_saysEachTargetNeedsItsEngine() {
+        val catalog = "ktor-client-core = { module = \"io.ktor:ktor-client-core\", version.ref = \"ktor\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue(section.startsWith("## What this project's build means for your change"), section)
+        assertTrue("Darwin on iOS" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_ktorServerOnly_saysNothingOfClientEngines() {
+        val catalog = "ktor-server-core = { module = \"io.ktor:ktor-server-core\", version.ref = \"ktor\" }"
+
+        val section = projectChecks(listOf(catalog))
+
+        assertNull(section)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 

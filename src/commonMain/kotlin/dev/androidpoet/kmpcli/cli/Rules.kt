@@ -349,6 +349,10 @@ private val CHECK_MARKERS = listOf(
         "the schema the `.sq` files now describe. Where the project keeps migrations, a changed table needs a new one",
     "kotlinx-serialization" to SERIALIZATION,
     "kotlinx.serialization" to SERIALIZATION,
+    "ktor-client" to
+        "Ktor: `HttpClient()` looks for its engine when it is created. Each target needs an engine dependency in its " +
+        "own source set (OkHttp on Android and the JVM, Darwin on iOS, Js on the web); a target without one compiles, " +
+        "and fails there with \"Failed to find HTTP client engine implementation\"",
     "io.insert-koin" to
         "Koin: a definition that is missing fails when the app starts, not when it compiles. Where the project has a " +
         "test that calls `verify()` or `checkModules()`, run it after you change a Koin module; say so if it has none",
@@ -385,7 +389,7 @@ private fun turnsOff(line: String, marker: String): Boolean = marker == "allWarn
  * How the entries start that are no check with a task: what a library or a compiler setting of the build asks of
  * a change. Told to "run each one", an agent looks for a command that is not there.
  */
-private val NOTE_STARTS = listOf("Koin:", "Room:", "kotlinx.serialization:", "explicit API mode:", "warnings are errors")
+private val NOTE_STARTS = listOf("Ktor:", "Koin:", "Room:", "kotlinx.serialization:", "explicit API mode:", "warnings are errors")
 
 /**
  * The linters that a project with these [buildFiles] (their text) names, as a section that tells
