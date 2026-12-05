@@ -491,6 +491,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_kmpRules_sourceSetsSection_namesWhatTheJvmGaveAndCommonLacks() {
+        val sourceSets = KMP_RULES.substringAfter("## Source sets").substringBefore("## Kotlin")
+
+        val names = listOf("`String.format`", "`synchronized`", "`java.util.UUID`", "`kotlin.uuid.Uuid`", "`Mutex`")
+
+        names.forEach { assertTrue(it in sourceSets, it) }
+    }
+
+    @Test
+    fun test_kmpRules_platformSection_saysAnUnannotatedThrowEndsTheIosApp() {
+        val platform = KMP_RULES.substringAfter("## Platform code").substringBefore("## Gradle")
+
+        val rule = platform.substringAfter("`@Throws(...)`")
+
+        assertTrue("it ends the app" in rule, rule)
+    }
+
+    @Test
     fun test_kmpRules_kotlinSection_forbidsSilencingLints() {
         val kotlin = KMP_RULES.substringAfter("## Kotlin").substringBefore("## Platform code")
 

@@ -75,6 +75,9 @@ build-logic/
 - For a platform capability, declare an interface in `commonMain` and implement it per platform,
   handed over by dependency injection. Use `expect`/`actual` for small functions and factories,
   not for whole classes.
+- What the JVM gave for free is not in `commonMain`: no `String.format`, `synchronized`, `Thread`
+  or `java.util.UUID`. Use string templates and `padStart`, a `Mutex`, coroutines, and
+  `kotlin.uuid.Uuid`.
 - Use the default hierarchy (`iosMain`, `appleMain`, `nativeMain`); do not wire `dependsOn` by hand.
 - Before adding a library to `commonMain`, check that it publishes every target the module
   declares. Do not add or remove a target unless you were asked to.
@@ -103,6 +106,8 @@ build-logic/
   uses it and asked for at the moment it is needed.
 - iOS: the Swift code in `iosApp` starts the shared UI and nothing more; app logic is not written
   a second time in Swift.
+- iOS: a function that Swift calls and that can throw is annotated `@Throws(...)` with the
+  exceptions it throws. Without it the exception does not reach Swift's `catch`: it ends the app.
 - Do not change `minSdk`, `compileSdk`, `targetSdk`, the iOS deployment target or the
   application id unless you were asked to.
 
