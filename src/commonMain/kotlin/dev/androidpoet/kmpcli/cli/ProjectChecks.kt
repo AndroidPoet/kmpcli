@@ -1,0 +1,182 @@
+package dev.androidpoet.kmpcli.cli
+
+/*
+ * What a project's own build asks of a change: the checks it names, each with the Gradle task that runs it, and
+ * what its libraries and compiler settings mean where no task checks them.
+ */
+
+private const val ANDROID_LINT =
+    "Android lint, in a module that applies the Android application or library plugin: `./gradlew :<module>:lint`"
+
+/**
+ * A module on the Kotlin Multiplatform Android library plugin has no `lint` task of its own; the lint plugin adds it.
+ * Told only `:<module>:lint`, an agent meets "task not found" and takes it that there is no lint to run.
+ */
+private const val KMP_ANDROID_LINT =
+    "Android lint, in a module that applies `com.android.kotlin.multiplatform.library`: `./gradlew :<module>:lint`. " +
+        "The task is there only when the module also applies `com.android.lint`; without it, say that lint does not run " +
+        "on that module"
+
+/** A screenshot test fails on every change to a screen, wanted or not; new reference images are for the wanted ones. */
+private const val NEW_GOLDENS = "If you were asked to change how a screen looks, run the matching"
+
+/** The first task in a check's line that is named for the debug variant, as `verifyPaparazziDebug`. */
+private val VARIANT_TASK = Regex("`(?:\\./gradlew )?(\\w*Debug\\w*)`")
+
+/**
+ * A task named for a variant does not exist in a build with product flavors, and Gradle only says that it is not
+ * found. The example is [task], one of the project's own, with a flavor in it.
+ */
+private fun flavoredTasks(task: String): String =
+    "A task with `Debug` in its name is for a build without product flavors. With them the flavor\ncomes before it " +
+        "(`${task.replaceFirst("Debug", "FreeDebug")}`); `./gradlew tasks --all` lists the names the build has."
+
+/**
+ * The report is advice: the task fails only where the build asks it to, so a green run does not mean a clean one.
+ */
+private const val DEPENDENCY_HEALTH =
+    "dependency health: `./gradlew buildHealth` (`:<module>:projectHealth` for one module) names a dependency that is " +
+        "declared and not used, used and not declared, or `api` where `implementation` would do. It fails only where " +
+        "the build sets `severity(\"fail\")`, so read what it prints about the dependencies you touched"
+
+/**
+ * In explicit API mode the compiler refuses a public declaration that does not say it is one, and an agent that
+ * answers by writing `public` everywhere publishes what should have stayed inside the module.
+ */
+private const val EXPLICIT_API =
+    "explicit API mode: the compiler refuses a declaration without a visibility modifier, and a public one without " +
+        "its type written out. Make a new declaration `internal` unless another module is to use it; do not answer " +
+        "the error by writing `public`"
+
+private const val WARNINGS_AS_ERRORS =
+    "warnings are errors (`allWarningsAsErrors`): a deprecated call or an unused variable you add fails the build, " +
+        "and each target compiles on its own, so compile all of them (`./gradlew assemble`). Do not turn the flag off"
+
+/**
+ * The annotation is in the library and the serializer comes from the compiler plugin, so a module with the first
+ * and without the second compiles, and fails the first time something is encoded.
+ */
+private const val SERIALIZATION =
+    "kotlinx.serialization: a module with `@Serializable` classes applies the plugin itself " +
+        "(`kotlin(\"plugin.serialization\")`). Without it the code compiles and fails when it runs: \"Serializer for " +
+        "class ... is not found\". Look at the `plugins` block of a module before you add the first one to it"
+
+private val CHECK_MARKERS = listOf(
+    "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck` (`ktlintFormat` fixes what it can)",
+    "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck` (`spotlessApply` fixes the formatting)",
+    "org.jmailen.kotlinter" to "kotlinter: `./gradlew lintKotlin` (`formatKotlin` fixes what it can)",
+    "io.gitlab.arturbosch.detekt" to
+        "detekt: `./gradlew detekt`. In a multiplatform module that task reads `src/main` only, unless the build sets " +
+        "`source`: where it ends as `NO-SOURCE` it checked nothing, and the task of the source set is the one to run " +
+        "(`detektMetadataCommonMain`, `detektJvmMain`)",
+    "dev.detekt" to
+        "detekt: `./gradlew detekt`. In a multiplatform module that task reads `src/main` only, unless the build sets " +
+        "`source`: where it ends as `NO-SOURCE` it checked nothing. Run the detekt task of the source set you changed; " +
+        "`./gradlew :<module>:tasks --all` lists them",
+    "explicitApi" to EXPLICIT_API,
+    "-Xexplicit-api" to EXPLICIT_API,
+    "allWarningsAsErrors" to WARNINGS_AS_ERRORS,
+    "com.android.application" to ANDROID_LINT,
+    "com.android.library" to ANDROID_LINT,
+    "com.android.kotlin.multiplatform.library" to KMP_ANDROID_LINT,
+    "io.nlopez.compose.rules" to "Compose Rules run inside the linter above, so a broken Compose rule fails it",
+    "org.jetbrains.kotlinx.binary-compatibility-validator" to
+        "public API: `./gradlew apiCheck`. If you were asked to change the public API, run `apiDump` and say that you did",
+    "abiValidation" to
+        "public API: `./gradlew checkKotlinAbi` (`checkLegacyAbi` before the tasks were renamed). If you were asked to " +
+        "change the public API, run `updateKotlinAbi` (`updateLegacyAbi`) and say that you did",
+    "org.jetbrains.kotlinx.kover" to
+        "coverage: `./gradlew koverVerify`, which fails when the change takes coverage under the bound the build sets",
+    "io.github.takahirom.roborazzi" to
+        "screenshots: `./gradlew verifyRoborazziDebug` (`verifyRoborazziDesktop` for a desktop target). $NEW_GOLDENS " +
+        "`recordRoborazzi...` task and say that you did",
+    "app.cash.paparazzi" to
+        "screenshots: `./gradlew verifyPaparazziDebug`. $NEW_GOLDENS `recordPaparazziDebug` task and say that you did",
+    "com.android.compose.screenshot" to
+        "screenshots: `./gradlew validateDebugScreenshotTest`. $NEW_GOLDENS `updateDebugScreenshotTest` task and say " +
+        "that you did",
+    "com.dropbox.dependency-guard" to
+        "dependencies: `./gradlew dependencyGuard`, which fails when the change adds, removes or moves the version of " +
+        "a dependency. If you were asked to change dependencies, run `dependencyGuardBaseline` and say that you did",
+    "com.squareup.sort-dependencies" to
+        "dependency order: `./gradlew checkSortDependencies` (`sortDependencies` puts them in order)",
+    "com.autonomousapps.dependency-analysis" to DEPENDENCY_HEALTH,
+    "com.autonomousapps.build-health" to DEPENDENCY_HEALTH,
+    "app.cash.licensee" to
+        "licenses: `./gradlew licensee`, which fails when a dependency you added has a license the build does not " +
+        "allow. Say which one it is; do not add the license to the allowed ones yourself",
+    "com.github.skydoves.compose.stability.analyzer" to
+        "Compose stability: `./gradlew stabilityCheck`, which fails when the stability of a composable's parameters " +
+        "is no longer what the `.stability` file records. Make the type stable again; if the change was asked for, " +
+        "run `stabilityDump` and say that you did",
+    "app.cash.sqldelight" to
+        "SQLDelight: `./gradlew verifySqlDelightMigration`, which fails when the migrations (`.sqm`) do not end at " +
+        "the schema the `.sq` files now describe. Where the project keeps migrations, a changed table needs a new one",
+    "kotlinx-serialization" to SERIALIZATION,
+    "kotlinx.serialization" to SERIALIZATION,
+    "ktor-client" to
+        "Ktor: `HttpClient()` looks for its engine when it is created. Each target needs an engine dependency in its " +
+        "own source set (OkHttp on Android and the JVM, Darwin on iOS, Js on the web); a target without one compiles, " +
+        "and fails there with \"Failed to find HTTP client engine implementation\"",
+    "io.insert-koin" to
+        "Koin: a definition that is missing fails when the app starts, not when it compiles. Where the project has a " +
+        "test that calls `verify()` (`checkModules()` in older code), run it after you change a Koin module; say so if it has none",
+    "androidx.room" to
+        "Room: a changed entity needs a higher database version and a migration (or an `AutoMigration`); the same " +
+        "version with another schema fails when the app opens a database it made before. Where the build exports " +
+        "schemas (`room { schemaDirectory(...) }`), build the module and commit the schema file it writes",
+)
+
+/**
+ * The Maven coordinates of the plugins whose id is not part of them. The build of the convention plugins, and a
+ * catalog that lists a plugin as a library for it, name a plugin by its coordinates only.
+ */
+private val PLUGIN_COORDINATES = mapOf(
+    "org.jlleitschuh.gradle.ktlint" to "org.jlleitschuh.gradle:ktlint-gradle",
+    "org.jmailen.kotlinter" to "org.jmailen.gradle:kotlinter-gradle",
+    "org.jetbrains.kotlinx.binary-compatibility-validator" to "org.jetbrains.kotlinx:binary-compatibility-validator",
+    "org.jetbrains.kotlinx.kover" to "org.jetbrains.kotlinx:kover-gradle-plugin",
+    "com.autonomousapps.dependency-analysis" to "com.autonomousapps:dependency-analysis-gradle-plugin",
+    "com.squareup.sort-dependencies" to "com.squareup:sort-dependencies-gradle-plugin",
+    "com.github.skydoves.compose.stability.analyzer" to "com.github.skydoves:compose-stability-gradle",
+)
+
+/** Every way a build file may name the plugin with the id [marker]. */
+private fun namesOf(marker: String): List<String> = listOfNotNull(marker, PLUGIN_COORDINATES[marker])
+
+/**
+ * Whether [line] names [marker] to switch it off. Only a compiler flag is set to a value; a plugin that the
+ * root build names with `apply false` is one that its modules apply.
+ */
+private fun turnsOff(line: String, marker: String): Boolean = marker == "allWarningsAsErrors" && "false" in line
+
+/**
+ * How the entries start that are no check with a task: what a library or a compiler setting of the build asks of
+ * a change. Told to "run each one", an agent looks for a command that is not there.
+ */
+private val NOTE_STARTS = listOf("Ktor:", "Koin:", "Room:", "kotlinx.serialization:", "explicit API mode:", "warnings are errors")
+
+/**
+ * The linters that a project with these [buildFiles] (their text) names, as a section that tells
+ * the agent to run them, or null when it names none. A rule the agent is only told about may be
+ * skipped; a command it is told to run fails.
+ */
+fun projectChecks(buildFiles: List<String>): String? {
+    val lines = buildFiles.flatMap(::liveLines)
+    val (notes, checks) = CHECK_MARKERS
+        .filter { (marker, _) -> lines.any { line -> namesOf(marker).any { it in line } && !turnsOff(line, marker) } }
+        .map { it.second }
+        .distinct()
+        .partition { text -> NOTE_STARTS.any(text::startsWith) }
+    val checkSection = checks.takeIf { it.isNotEmpty() }?.let {
+        "## This project's checks\n\nThe build names these. Run each one that the module you changed applies, " +
+            "and fix what it\nreports, before you say the work is done. Where CI runs one under another task name\n" +
+            "(`detektAll`), run the task CI runs:\n\n" + checks.joinToString("\n") { "- $it" } +
+            checks.firstNotNullOfOrNull { VARIANT_TASK.find(it) }?.let { "\n\n" + flavoredTasks(it.groupValues[1]) }.orEmpty()
+    }
+    val noteSection = notes.takeIf { it.isNotEmpty() }?.let {
+        "## What this project's build means for your change\n\nNo task checks these; a mistake here compiles " +
+            "and shows later:\n\n" + notes.joinToString("\n") { "- $it" }
+    }
+    return listOfNotNull(checkSection, noteSection).takeIf { it.isNotEmpty() }?.joinToString("\n\n")
+}
