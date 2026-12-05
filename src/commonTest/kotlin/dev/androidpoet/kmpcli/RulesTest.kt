@@ -361,6 +361,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_ciCommands_workflowThatRunsAScriptOfTheRepository_keepsItAndNotWhatOnlyNamesAPath() {
+        val workflow = """
+            steps:
+              - uses: ./.github/actions/setup
+                with:
+                  path: ./build/reports
+              - run: ./verify --ios
+              - run: gradle check
+              - run: ./scripts/deploy.sh
+              - run: ./gradlew
+        """.trimIndent()
+
+        val commands = ciCommands(listOf(workflow))
+
+        assertEquals(listOf("./verify --ios", "./gradlew check"), commands)
+    }
+
+    @Test
     fun test_ciChecks_workflowsWithoutGradle_giveNoSection() {
         val workflow = "jobs:\n  site:\n    steps:\n      - run: npm run build"
 

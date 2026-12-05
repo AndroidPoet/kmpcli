@@ -392,7 +392,17 @@ private fun levelsOfBuild(directory: String): List<String> {
 
 private const val WORKFLOWS = ".github/workflows"
 
-/** The workflows of the project that [directory] is in: what its CI runs is what a change has to pass. */
-internal fun ciFilesAround(directory: String): List<String> = levelsOfBuild(directory).flatMap { level ->
-    fileNames("$level/$WORKFLOWS").filter { it.endsWith(".yml") || it.endsWith(".yaml") }.mapNotNull { readText("$level/$WORKFLOWS/$it") }
+/**
+ * The workflows of the project that [directory] is in: what its CI runs is what a change has to pass. They
+ * are at the root of the repository, which may be above the root of the build.
+ */
+internal fun ciFilesAround(directory: String): List<String> {
+    val levels = generateSequence(directory) { it.substringBeforeLast('/').takeIf(String::isNotEmpty) }.take(PROJECT_LEVELS).toList()
+    val repository = levels.firstOrNull { ".git" in fileNames(it) }
+    val searched = if (repository != null) listOf(repository) else levelsOfBuild(directory)
+    return searched.flatMap { level ->
+        fileNames("$level/$WORKFLOWS").filter {
+            it.endsWith(".yml") || it.endsWith(".yaml")
+        }.mapNotNull { readText("$level/$WORKFLOWS/$it") }
+    }
 }

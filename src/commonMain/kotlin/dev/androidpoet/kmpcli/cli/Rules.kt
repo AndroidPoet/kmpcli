@@ -381,7 +381,8 @@ fun projectChecks(buildFiles: List<String>): String? {
         checks.firstNotNullOfOrNull { VARIANT_TASK.find(it) }?.let { "\n\n" + flavoredTasks(it.groupValues[1]) }.orEmpty()
 }
 
-private val GRADLE_COMMAND = Regex("""(?:\./gradlew|\bgradle)\s+([^#|&;>"']+)""")
+/** A step that runs Gradle or a script of the repository: the command, then what it is given. */
+private val CI_COMMAND = Regex("""^(\./[A-Za-z0-9_./-]+|gradle)((?:\s+[^#|&;>"']+)?)""")
 
 /** A workflow publishes and signs too. Those are not checks, and an agent has no business running them. */
 private val NOT_A_CHECK = Regex("publish|upload|deploy|promote|release|sign|firebase|fastlane", RegexOption.IGNORE_CASE)
@@ -389,20 +390,26 @@ private val NOT_A_CHECK = Regex("publish|upload|deploy|promote|release|sign|fire
 private const val CI_COMMANDS_SHOWN = 8
 
 /**
- * The Gradle commands that the workflows with these texts ([ciFiles]) run, as written there, without the ones
- * that ship something and the ones whose tasks a matrix fills in.
+ * The commands that the workflows with these texts ([ciFiles]) run, as written there: Gradle, and the scripts of
+ * the repository (`./verify`), which is where a project keeps a gate that is more than one task. Left out are
+ * the ones that ship something and the ones whose tasks a matrix fills in.
  */
 fun ciCommands(ciFiles: List<String>): List<String> = ciFiles
     .flatMap(::liveLines)
     .filterNot { "\${{" in it }
-    .mapNotNull { line -> GRADLE_COMMAND.find(line)?.groupValues?.get(1)?.trim()?.removeSuffix("\\")?.trim() }
-    .filter { it.isNotEmpty() && !NOT_A_CHECK.containsMatchIn(it) }
-    .map { "./gradlew $it" }
+    .mapNotNull { line -> CI_COMMAND.find(line.removePrefix("- ").removePrefix("run:").trim()) }
+    .map { match ->
+        (
+            match.groupValues[1].replace(Regex("^gradle$"), "./gradlew") + " " +
+                match.groupValues[2].trim().removeSuffix("\\").trim()
+            ).trim()
+    }
+    .filter { it != "./gradlew" && !NOT_A_CHECK.containsMatchIn(it) }
     .distinct()
     .take(CI_COMMANDS_SHOWN)
 
 /**
- * What CI runs in a project whose workflows have these texts, as a section, or null when they run no Gradle
+ * What CI runs in a project whose workflows have these texts, as a section, or null when they run no such
  * command. The task CI runs is the one that decides whether the change is accepted, whatever the build names.
  */
 fun ciChecks(ciFiles: List<String>): String? = ciCommands(ciFiles).takeIf { it.isNotEmpty() }?.let { commands ->
