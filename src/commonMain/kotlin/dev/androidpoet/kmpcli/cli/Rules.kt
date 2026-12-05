@@ -287,6 +287,15 @@ private const val WARNINGS_AS_ERRORS =
     "warnings are errors (`allWarningsAsErrors`): a deprecated call or an unused variable you add fails the build, " +
         "and each target compiles on its own, so compile all of them (`./gradlew assemble`). Do not turn the flag off"
 
+/**
+ * The annotation is in the library and the serializer comes from the compiler plugin, so a module with the first
+ * and without the second compiles, and fails the first time something is encoded.
+ */
+private const val SERIALIZATION =
+    "kotlinx.serialization: a module with `@Serializable` classes applies the plugin itself " +
+        "(`kotlin(\"plugin.serialization\")`). Without it the code compiles and fails when it runs: \"Serializer for " +
+        "class ... is not found\". Look at the `plugins` block of a module before you add the first one to it"
+
 private val CHECK_MARKERS = listOf(
     "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck` (`ktlintFormat` fixes what it can)",
     "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck` (`spotlessApply` fixes the formatting)",
@@ -338,6 +347,11 @@ private val CHECK_MARKERS = listOf(
     "app.cash.sqldelight" to
         "SQLDelight: `./gradlew verifySqlDelightMigration`, which fails when the migrations (`.sqm`) do not end at " +
         "the schema the `.sq` files now describe. Where the project keeps migrations, a changed table needs a new one",
+    "kotlinx-serialization" to SERIALIZATION,
+    "kotlinx.serialization" to SERIALIZATION,
+    "io.insert-koin" to
+        "Koin: a definition that is missing fails when the app starts, not when it compiles. Where the project has a " +
+        "test that calls `verify()` or `checkModules()`, run it after you change a Koin module; say so if it has none",
     "androidx.room" to
         "Room: a changed entity needs a higher database version and a migration (or an `AutoMigration`); the same " +
         "version with another schema fails when the app opens a database it made before. Where the build exports " +

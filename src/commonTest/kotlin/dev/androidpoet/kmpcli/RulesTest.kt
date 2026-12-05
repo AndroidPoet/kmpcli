@@ -478,6 +478,26 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_serializationInTheCatalog_saysTheModuleAppliesThePlugin() {
+        val catalog = "kotlinx-serialization-json = { module = \"org.jetbrains.kotlinx:kotlinx-serialization-json\", version = \"1.9.0\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("`kotlin(\"plugin.serialization\")`" in section, section)
+        assertTrue("fails when it runs" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_koin_saysAMissingDefinitionFailsAtStart() {
+        val catalog = "koin-core = { module = \"io.insert-koin:koin-core\", version.ref = \"koin\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("fails when the app starts" in section, section)
+        assertTrue("`verify()` or `checkModules()`" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 
