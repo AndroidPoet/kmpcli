@@ -520,6 +520,15 @@ class RulesTest {
     }
 
     @Test
+    fun test_kmpRules_beforeYouWrite_sendsTheAgentToTheFormatterAndLinterConfiguration() {
+        val before = KMP_RULES.substringAfter("## Before you write").substringBefore("## Project structure")
+
+        val names = listOf("`.editorconfig`", "`detekt.yml`", "`lint.xml`", "not by hand")
+
+        names.forEach { assertTrue(it in before, it) }
+    }
+
+    @Test
     fun test_kmpRules_kotlinSection_forbidsSilencingLints() {
         val kotlin = KMP_RULES.substringAfter("## Kotlin").substringBefore("## Platform code")
 

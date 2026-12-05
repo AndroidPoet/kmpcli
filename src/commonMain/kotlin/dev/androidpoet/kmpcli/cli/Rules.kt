@@ -16,6 +16,9 @@ none, follow these.
 - Read `settings.gradle.kts`, `gradle/libs.versions.toml` and the build file of the module you
   will change. They say which targets exist, which libraries are there, and how modules are named.
 - Look at one finished feature next to yours and copy its structure, naming and test style.
+- Read `.editorconfig` and the linter's configuration (`detekt.yml`, `lint.xml`) where they
+  exist. Line length, trailing commas and which rules are on are the project's choice: write to
+  them from the first line, and format with the project's task, not by hand.
 
 ## Project structure
 

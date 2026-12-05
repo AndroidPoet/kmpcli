@@ -8,12 +8,12 @@ written in Kotlin Multiplatform itself (no JVM, no Node).
 An agent that builds an app alone works on one thing at a time, has nothing to fall back on when
 a step goes wrong, and tends to write Android code where shared code was asked for. With kmpcli:
 
-- **Threads know how a KMP app is built.** In a Kotlin Multiplatform project every
-  thread starts with a rule set: project structure (it asks you whether you want one module or
-  several before it creates an app), what belongs in `commonMain`, the version catalog,
-  architecture, coroutines, tests, and what "done" means (it compiles for every target, iOS
-  included). In a Compose project it also gets all 43 Compose Rules checks. `kmpcli rules`
-  prints both.
+- **Threads know how a KMP app is built.** In a Kotlin Multiplatform project every thread starts
+  with a rule set: project structure (it asks you whether you want one module or several before it
+  creates an app), what belongs in `commonMain`, the version catalog, architecture, coroutines,
+  tests, and what "done" means (it compiles for every target, the iOS framework links, and the
+  Swift that calls it still builds). In a Compose project it also gets all 43 Compose Rules
+  checks. `kmpcli rules` prints both.
 - **Split the work.** Start one thread per task with `kmpcli -d`; each returns at once and keeps
   running in a background service, also after the session that started it has ended.
 - **Keep threads apart.** `-w` gives a thread its own git worktree and branch, so three threads
