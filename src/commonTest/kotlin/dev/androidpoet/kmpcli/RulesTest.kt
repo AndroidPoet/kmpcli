@@ -424,11 +424,18 @@ class RulesTest {
             - run: ./gradlew updateDebugScreenshotTest
             - run: ./gradlew signReleaseBundle
             - run: ./gradlew :app:validateSigningDebug
+            - run: ./gradlew :app:testReleaseUnitTest lintRelease
+            - run: ./gradlew :app:bundleRelease
         """.trimIndent()
 
         val commands = ciCommands(listOf(workflow))
 
-        assertEquals(listOf("./gradlew :designsystem:testDebugUnitTest", "./gradlew validateDebugScreenshotTest"), commands)
+        val kept = listOf(
+            "./gradlew :designsystem:testDebugUnitTest",
+            "./gradlew validateDebugScreenshotTest",
+            "./gradlew :app:testReleaseUnitTest lintRelease",
+        )
+        assertEquals(kept, commands)
     }
 
     @Test
@@ -597,7 +604,13 @@ class RulesTest {
     fun test_kmpRules_doneSection_asksForTheIosLinkAndTheSwiftBuild() {
         val done = KMP_RULES.substringAfter("## Done means")
 
-        val names = listOf("linkDebugFrameworkIosSimulatorArm64", "Gradle does not compile the Swift", "xcodebuild -project")
+        val names =
+            listOf(
+                "linkDebugFrameworkIosSimulatorArm64",
+                "Gradle does not compile the Swift",
+                "xcodebuild build -project",
+                "CODE_SIGNING_ALLOWED=NO",
+            )
 
         names.forEach { assertTrue(it in done, it) }
     }

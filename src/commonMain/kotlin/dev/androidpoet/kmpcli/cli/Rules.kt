@@ -203,8 +203,9 @@ fun Avatar(
   or a duplicate symbol shows only in `./gradlew :<module>:linkDebugFrameworkIosSimulatorArm64`.
   Run it when you added a dependency or touched `iosMain`.
 - Gradle does not compile the Swift in `iosApp`. If you renamed, moved or removed what Swift
-  calls, build the app too (`xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp
-  -sdk iphonesimulator build`, with the project's own names), or say that you did not.
+  calls, build the app too, with the project's own names, or say that you did not:
+  `xcodebuild build -project iosApp/iosApp.xcodeproj -scheme iosApp
+  -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO`.
 - Its tests pass, and so do the checks the project runs in CI. Its CI configuration
   (`.github/workflows`, `.circleci`) names the tasks; run those for the module you changed.
 - You say which commands you ran and what they printed. If you could not run one, say so.
@@ -397,6 +398,9 @@ private val NOT_A_CHECK = Regex(
         "Dump|Baseline|recordPaparazzi|recordRoborazzi|updateKotlinAbi|updateLegacyAbi|update\\w*ScreenshotTest",
 )
 
+/** The unit tests and the lint of the release variant build nothing that ships. */
+private val RELEASE_VARIANT_CHECK = Regex("""\b(test|lint)Release\w*""")
+
 /** A command that ends a line with a backslash goes on in the next line. */
 private val CONTINUED_LINE = Regex("""[ \t]*\\[ \t]*\n\s*""")
 
@@ -418,7 +422,7 @@ private fun isCheck(command: String): Boolean {
     } else {
         SCRIPT_NAME.containsMatchIn(words.first())
     }
-    return runsSomething && '$' !in command && !NOT_A_CHECK.containsMatchIn(command)
+    return runsSomething && '$' !in command && !NOT_A_CHECK.containsMatchIn(command.replace(RELEASE_VARIANT_CHECK, ""))
 }
 
 /**
