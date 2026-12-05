@@ -172,6 +172,8 @@ fun Avatar(
 - A test task is named for its target: `jvmTest` (`desktopTest` for `jvm("desktop")`),
   `iosSimulatorArm64Test`, `wasmJsTest`; on Android `testDebugUnitTest`. `:<module>:check` runs
   all of them.
+- `wasmJsTest` and `jsTest` of a `browser()` target run in headless Chrome. Without one the
+  task fails before any test runs: report that as it is, not as a failing test.
 - A module on `com.android.kotlin.multiplatform.library` has `testAndroidHostTest` instead, and
   only when its `android {}` block turns host tests on (`withHostTest {}`). Without that, tests
   in `androidHostTest` are never run and no task fails: turn it on before you add one.
@@ -244,7 +246,10 @@ private val CHECK_MARKERS = listOf(
     "org.jlleitschuh.gradle.ktlint" to "ktlint: `./gradlew ktlintCheck` (`ktlintFormat` fixes what it can)",
     "com.diffplug.spotless" to "Spotless: `./gradlew spotlessCheck` (`spotlessApply` fixes the formatting)",
     "org.jmailen.kotlinter" to "kotlinter: `./gradlew lintKotlin` (`formatKotlin` fixes what it can)",
-    "io.gitlab.arturbosch.detekt" to "detekt: `./gradlew detekt`",
+    "io.gitlab.arturbosch.detekt" to
+        "detekt: `./gradlew detekt`. In a multiplatform module that task reads `src/main` only, unless the build sets " +
+        "`source`: where it ends as `NO-SOURCE` it checked nothing, and the task of the source set is the one to run " +
+        "(`detektMetadataCommonMain`, `detektJvmMain`)",
     "dev.detekt" to "detekt: `./gradlew detekt`",
     "com.android.application" to ANDROID_LINT,
     "com.android.library" to ANDROID_LINT,

@@ -253,6 +253,16 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_detekt_saysThePlainTaskMayCheckNothingInAMultiplatformModule() {
+        val build = listOf("plugins { id(\"io.gitlab.arturbosch.detekt\") }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("`NO-SOURCE`" in section, section)
+        assertTrue("`detektMetadataCommonMain`" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 
@@ -282,7 +292,7 @@ class RulesTest {
 
     @Test
     fun test_printedRules_projectThatNamesACheck_endsWithItsChecks() {
-        val build = """plugins { id("io.gitlab.arturbosch.detekt") }"""
+        val build = """plugins { id("dev.detekt") }"""
 
         val printed = printedRules(listOf(build))
 
