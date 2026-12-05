@@ -373,12 +373,16 @@ internal class ThreadRun(
 
 private const val PROJECT_LEVELS = 6
 
+private val SETTINGS_FILES = listOf("settings.gradle.kts", "settings.gradle")
+
 /**
  * The build files of [directory] and of the directories above it, where the root of a build
- * says what its modules are built with.
+ * says what its modules are built with. The directory with the settings file is that root:
+ * a build file above it belongs to something else, and says nothing about this project.
  */
-internal fun buildFilesAround(directory: String): List<String> =
-    generateSequence(directory) { it.substringBeforeLast('/').takeIf(String::isNotEmpty) }
-        .take(PROJECT_LEVELS)
-        .flatMap { level -> BUILD_FILES.mapNotNull { file -> readText("$level/$file") } }
-        .toList()
+internal fun buildFilesAround(directory: String): List<String> {
+    val levels = generateSequence(directory) { it.substringBeforeLast('/').takeIf(String::isNotEmpty) }.take(PROJECT_LEVELS).toList()
+    val root = levels.indexOfFirst { level -> SETTINGS_FILES.any { readText("$level/$it") != null } }
+    val inBuild = if (root < 0) levels else levels.take(root + 1)
+    return inBuild.flatMap { level -> BUILD_FILES.mapNotNull { file -> readText("$level/$file") } }
+}
