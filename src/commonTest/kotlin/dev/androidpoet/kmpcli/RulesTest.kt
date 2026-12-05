@@ -473,6 +473,15 @@ class RulesTest {
     }
 
     @Test
+    fun test_kmpRules_doneSection_asksForTheIosLinkAndTheSwiftBuild() {
+        val done = KMP_RULES.substringAfter("## Done means")
+
+        val names = listOf("linkDebugFrameworkIosSimulatorArm64", "Gradle does not compile the Swift", "xcodebuild -project")
+
+        names.forEach { assertTrue(it in done, it) }
+    }
+
+    @Test
     fun test_kmpRules_kotlinSection_forbidsSilencingLints() {
         val kotlin = KMP_RULES.substringAfter("## Kotlin").substringBefore("## Platform code")
 

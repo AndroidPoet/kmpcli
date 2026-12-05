@@ -184,6 +184,12 @@ fun Avatar(
 
 - The module compiles for every target it declares, not only the one you looked at. On macOS,
   compile iOS too: `./gradlew :<module>:compileKotlinIosSimulatorArm64`.
+- In the module that makes the iOS framework, compiling is not linking: a missing native library
+  or a duplicate symbol shows only in `./gradlew :<module>:linkDebugFrameworkIosSimulatorArm64`.
+  Run it when you added a dependency or touched `iosMain`.
+- Gradle does not compile the Swift in `iosApp`. If you renamed, moved or removed what Swift
+  calls, build the app too (`xcodebuild -project iosApp/iosApp.xcodeproj -scheme iosApp
+  -sdk iphonesimulator build`, with the project's own names), or say that you did not.
 - Its tests pass, and so do the checks the project runs in CI. Its CI configuration
   (`.github/workflows`, `.circleci`) names the tasks; run those for the module you changed.
 - You say which commands you ran and what they printed. If you could not run one, say so.
