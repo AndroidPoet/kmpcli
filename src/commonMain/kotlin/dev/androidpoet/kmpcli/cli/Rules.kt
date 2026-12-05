@@ -216,10 +216,17 @@ private val COMMENT_STARTS = listOf("//", "/*", "*", "#")
 
 /**
  * The lines of a build file's [text] that are not comments, each without the comment that ends it. What a build
- * has commented out it does not use. The space before `//` keeps the address of a repository whole.
+ * has commented out it does not use. The space before `//` keeps the address of a repository whole. A block
+ * comment counts only where it opens a line: `/*` inside a line is as likely a pattern for files (`"**/*.kt"`).
  */
-internal fun liveLines(text: String): List<String> =
-    text.lines().map { it.trim().substringBefore(" //") }.filterNot { line -> COMMENT_STARTS.any(line::startsWith) }
+internal fun liveLines(text: String): List<String> {
+    var insideBlockComment = false
+    return text.lines().map { it.trim().substringBefore(" //") }.filterNot { line ->
+        val commented = insideBlockComment || COMMENT_STARTS.any(line::startsWith)
+        if (insideBlockComment || line.startsWith("/*")) insideBlockComment = "*/" !in line
+        commented
+    }
+}
 
 private val KMP_MARKERS = listOf("org.jetbrains.kotlin.multiplatform", "kotlin(\"multiplatform\")", "kotlinMultiplatform")
 

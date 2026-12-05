@@ -559,6 +559,45 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_pluginInsideABlockComment_isNotNamed() {
+        val build = """
+            plugins {
+                /*
+                id("dev.detekt")
+                id("app.cash.sqldelight")
+                */
+                id("com.diffplug.spotless")
+            }
+        """.trimIndent()
+
+        val section = projectChecks(listOf(build)).orEmpty()
+
+        assertTrue("spotlessCheck" in section, section)
+        assertFalse("`./gradlew detekt`" in section || "verifySqlDelightMigration" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_filePatternWithASlashAndStar_doesNotHideWhatFollows() {
+        val build = """
+            spotless { kotlin { target("**/*.kt") } }
+            plugins { id("dev.detekt") }
+        """.trimIndent()
+
+        val section = projectChecks(listOf(build)).orEmpty()
+
+        assertTrue("`./gradlew detekt`" in section, section)
+    }
+
+    @Test
+    fun test_isKmpBuild_pluginAfterAOneLineBlockComment_isSeen() {
+        val build = "/* the shared module */\nplugins { kotlin(\"multiplatform\") }"
+
+        val kmp = isKmpBuild(build)
+
+        assertTrue(kmp)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 
