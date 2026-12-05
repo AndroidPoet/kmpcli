@@ -361,5 +361,17 @@ fun threadRules(setting: String?, buildFiles: List<String>): String? {
  */
 fun printedRules(buildFiles: List<String>): String = listOfNotNull(KMP_RULES, COMPOSE_RULES, projectChecks(buildFiles)).joinToString("\n\n")
 
-/** The files, relative to a directory, that say what kind of build lives there. */
-val BUILD_FILES = listOf("gradle/libs.versions.toml", "build.gradle.kts", "build.gradle")
+/**
+ * The files, relative to a directory, that say what kind of build lives there. The settings file and the build
+ * of the convention plugins are among them: a plugin that every module gets from a convention is named nowhere else.
+ */
+val BUILD_FILES = listOf(
+    "gradle/libs.versions.toml",
+    "build.gradle.kts",
+    "build.gradle",
+    "settings.gradle.kts",
+    "settings.gradle",
+    "buildSrc/build.gradle.kts",
+    "build-logic/build.gradle.kts",
+    "build-logic/convention/build.gradle.kts",
+)

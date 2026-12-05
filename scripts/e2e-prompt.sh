@@ -82,6 +82,13 @@ echo 'rootProject.name = "kmp"' > "$tmp/kmp/settings.gradle.kts"
 (cd "$tmp/kmp/shared" && echo true | "$bin" >/dev/null 2>&1)
 check "and a module below the root still gets what the root names" 'grep -q "gradlew detekt" "$tmp/started"'
 : > "$tmp/started"
+mkdir -p "$tmp/kmp/build-logic/convention"
+echo 'dependencies { compileOnly("com.diffplug.spotless:spotless-plugin-gradle:7.0.0") }' > "$tmp/kmp/build-logic/convention/build.gradle.kts"
+echo 'plugins { id("com.autonomousapps.build-health") version "3.0.0" }' >> "$tmp/kmp/settings.gradle.kts"
+(cd "$tmp/kmp/shared" && echo true | "$bin" >/dev/null 2>&1)
+check "a plugin named only in the settings file brings its check" 'grep -q "gradlew buildHealth" "$tmp/started"'
+check "and so does one named only where the convention plugins are built" 'grep -q "gradlew spotlessCheck" "$tmp/started"'
+: > "$tmp/started"
 mkdir "$tmp/new"; (cd "$tmp/new" && echo true | KMPCLI_RULES=on "$bin" >/dev/null 2>&1)
 check "KMPCLI_RULES=on gives both sets in a directory with no build files" 'grep -q -- "--append-system-prompt # Building a Kotlin Multiplatform app" "$tmp/started" && grep -q "^# Writing Compose code" "$tmp/started"'
 check "kmpcli rules prints both rule sets" '"$bin" rules | grep -q "^## Done means" && "$bin" rules | grep -q "DefaultsVisibility"'

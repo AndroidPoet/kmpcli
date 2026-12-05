@@ -57,9 +57,9 @@ For an agent that has no skills, paste the output of `kmpcli skill` into its ins
 
 ## The rules
 
-kmpcli looks at the build files of the thread's directory and of the directories above it
-(`gradle/libs.versions.toml`, `build.gradle.kts`, `build.gradle`) and gives the agent the
-rules that fit:
+kmpcli looks at the build files of the thread's directory and of the directories above it, up
+to the root of the build (the version catalog, `build.gradle.kts`, `build.gradle`, the settings
+file, and the build file of `buildSrc` or `build-logic`) and gives the agent the rules that fit:
 
 | The build uses | The thread is given |
 | --- | --- |
