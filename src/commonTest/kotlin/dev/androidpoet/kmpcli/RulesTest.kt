@@ -3,6 +3,7 @@ package dev.androidpoet.kmpcli
 import dev.androidpoet.kmpcli.cli.COMPOSE_RULES
 import dev.androidpoet.kmpcli.cli.KMP_RULES
 import dev.androidpoet.kmpcli.cli.isKmpBuild
+import dev.androidpoet.kmpcli.cli.printedRules
 import dev.androidpoet.kmpcli.cli.projectChecks
 import dev.androidpoet.kmpcli.cli.projectRules
 import dev.androidpoet.kmpcli.cli.threadRules
@@ -257,6 +258,24 @@ class RulesTest {
         val section = projectChecks(listOf(catalog)).orEmpty()
 
         assertTrue("- Room: " in section, section)
+    }
+
+    @Test
+    fun test_printedRules_projectThatNamesACheck_endsWithItsChecks() {
+        val build = """plugins { id("io.gitlab.arturbosch.detekt") }"""
+
+        val printed = printedRules(listOf(build))
+
+        assertTrue(printed.startsWith(KMP_RULES))
+        assertTrue(COMPOSE_RULES in printed)
+        assertTrue(printed.endsWith("- detekt: `./gradlew detekt`"))
+    }
+
+    @Test
+    fun test_printedRules_noBuildFiles_isTheTwoRuleSets() {
+        val printed = printedRules(emptyList())
+
+        assertEquals(KMP_RULES + "\n\n" + COMPOSE_RULES, printed)
     }
 
     @Test

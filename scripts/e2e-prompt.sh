@@ -79,6 +79,9 @@ mkdir "$tmp/new"; (cd "$tmp/new" && echo true | KMPCLI_RULES=on "$bin" >/dev/nul
 check "KMPCLI_RULES=on gives both sets in a directory with no build files" 'grep -q -- "--append-system-prompt # Building a Kotlin Multiplatform app" "$tmp/started" && grep -q "^# Writing Compose code" "$tmp/started"'
 check "kmpcli rules prints both rule sets" '"$bin" rules | grep -q "^## Done means" && "$bin" rules | grep -q "DefaultsVisibility"'
 
+check "inside a project it ends with that project's checks" '(cd "$tmp/kmp/shared" && "$bin" rules) | grep -q "verifySqlDelightMigration"'
+check "and outside one it has no such section" '! "$bin" rules | grep -q "This project.s checks"'
+
 "$bin" stop --all >/dev/null 2>&1
 rm -rf "$tmp"
 [ "$fails" = 0 ] && echo "all passed" || { echo "$fails failed"; exit 1; }

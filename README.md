@@ -71,6 +71,7 @@ rules that fit:
 ```
 kmpcli rules                  # read them
 kmpcli rules > AGENTS.md      # or hand them to an agent kmpcli does not start
+cd my-app && kmpcli rules     # inside a project: the same, and that project's checks at the end
 KMPCLI_RULES=off kmpcli ...   # a thread without them
 KMPCLI_RULES=on kmpcli ...    # a thread with both sets, whatever the directory holds
 ```
@@ -109,9 +110,8 @@ modifiers, component defaults, and the four opt-in rules. A project's own lint c
 Android Gradle plugin, the Compose Rules linter, a public API check (the binary compatibility
 validator or Kotlin's own `abiValidation`), Kover, a screenshot test tool (Roborazzi,
 Paparazzi, Compose Preview Screenshot Testing), a dependency check (Dependency Guard,
-sort-dependencies, Licensee), SQLDelight or Room, the rules end with the commands that
-run them (`./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew apiCheck`, `./gradlew koverVerify`,
-...) and the ones that fix formatting (`ktlintFormat`, `spotlessApply`,
+sort-dependencies, Licensee), SQLDelight or Room, the rules end with the commands that run them
+(`./gradlew detekt`, `./gradlew ktlintCheck`, `./gradlew apiCheck`, `./gradlew koverVerify`, ...) and the ones that fix formatting (`ktlintFormat`, `spotlessApply`,
 `formatKotlin`). Reference screenshots are recorded again only when the task was to change how a
 screen looks, and the dependency baseline only when it was to change dependencies; a license
 the build does not allow is reported, not allowed. For Room the agent is told that a changed

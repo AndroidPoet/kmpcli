@@ -57,8 +57,9 @@ up front), `open`, or `closed`. A background turn is over when its state is no l
     kmpcli rules              the rules for building a Kotlin Multiplatform app and for Compose code
 
 In a Kotlin Multiplatform or Compose project a thread is given these rules by itself. Read them
-once yourself before you write prompts for such a project, and name in each prompt the module
-and the Gradle task that proves the work. For a new app, ask your user whether they want one
+once yourself before you write prompts for such a project. Run inside the project, the command
+ends with `## This project's checks`: the Gradle tasks for the linters and checks its build
+names. Name in each prompt the module and the task from there that proves the work. For a new app, ask your user whether they want one
 module or several, and say which in the prompt: a background thread has nobody to ask. An empty
 directory is not yet such a project, so start the first thread of a new app with the rules:
 

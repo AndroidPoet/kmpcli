@@ -377,7 +377,7 @@ private const val PROJECT_LEVELS = 6
  * The build files of [directory] and of the directories above it, where the root of a build
  * says what its modules are built with.
  */
-private fun buildFilesAround(directory: String): List<String> =
+internal fun buildFilesAround(directory: String): List<String> =
     generateSequence(directory) { it.substringBeforeLast('/').takeIf(String::isNotEmpty) }
         .take(PROJECT_LEVELS)
         .flatMap { level -> BUILD_FILES.mapNotNull { file -> readText("$level/$file") } }

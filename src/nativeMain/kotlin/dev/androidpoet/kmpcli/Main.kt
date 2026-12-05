@@ -5,9 +5,7 @@ package dev.androidpoet.kmpcli
 import dev.androidpoet.kmpcli.agent.AGENT_NAMES
 import dev.androidpoet.kmpcli.agent.DEFAULT_AGENT
 import dev.androidpoet.kmpcli.agent.agentNamed
-import dev.androidpoet.kmpcli.cli.COMPOSE_RULES
 import dev.androidpoet.kmpcli.cli.Invocation
-import dev.androidpoet.kmpcli.cli.KMP_RULES
 import dev.androidpoet.kmpcli.cli.SKILL
 import dev.androidpoet.kmpcli.cli.Target
 import dev.androidpoet.kmpcli.cli.USAGE
@@ -16,6 +14,7 @@ import dev.androidpoet.kmpcli.cli.isSlashCommand
 import dev.androidpoet.kmpcli.cli.joinPromptLines
 import dev.androidpoet.kmpcli.cli.listingJson
 import dev.androidpoet.kmpcli.cli.parseInvocation
+import dev.androidpoet.kmpcli.cli.printedRules
 import dev.androidpoet.kmpcli.model.PermissionMode
 import dev.androidpoet.kmpcli.model.ThreadEvent
 import dev.androidpoet.kmpcli.model.ThreadInfo
@@ -40,7 +39,7 @@ import platform.posix.stderr
 import kotlin.random.Random
 import kotlin.system.exitProcess
 
-internal const val VERSION = "0.7.10"
+internal const val VERSION = "0.7.11"
 
 /** Lines that arrive this soon after one another were pasted together, not typed. */
 private const val PASTE_WAIT_MILLIS = 30
@@ -68,7 +67,7 @@ private fun run(invocation: Invocation): Int {
     when (invocation) {
         Invocation.Help -> println(USAGE)
         Invocation.Skill -> println(SKILL)
-        Invocation.Rules -> println(KMP_RULES + "\n\n" + COMPOSE_RULES)
+        Invocation.Rules -> println(printedRules(buildFilesAround(currentDir())))
         Invocation.Version -> println("kmpcli $VERSION")
         is Invocation.Invalid -> {
             fprintf(stderr, "kmpcli: %s\nTry `kmpcli --help`.\n", invocation.message)

@@ -294,5 +294,12 @@ fun threadRules(setting: String?, buildFiles: List<String>): String? {
     return rules?.let { listOfNotNull(it, projectChecks(buildFiles)).joinToString("\n\n") }
 }
 
+/**
+ * What `kmpcli rules` prints in a directory with these [buildFiles] (their text): both rule sets,
+ * and the project's own checks when it names any. An agent that writes prompts for the project
+ * reads here which Gradle task proves the work.
+ */
+fun printedRules(buildFiles: List<String>): String = listOfNotNull(KMP_RULES, COMPOSE_RULES, projectChecks(buildFiles)).joinToString("\n\n")
+
 /** The files, relative to a directory, that say what kind of build lives there. */
 val BUILD_FILES = listOf("gradle/libs.versions.toml", "build.gradle.kts", "build.gradle")
