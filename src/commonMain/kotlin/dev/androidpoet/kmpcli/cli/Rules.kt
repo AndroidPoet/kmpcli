@@ -145,6 +145,9 @@ fun Avatar(
   not in composition.
 - Text, images and fonts come from Compose Multiplatform resources (`Res.string.title`), not from
   hard-coded strings or Android `R`.
+- They live in `src/commonMain/composeResources/` (`values/strings.xml`, `drawable/`, `font/`).
+  `Res.string.x` is generated from the files: after you add one it is unresolved until
+  `./gradlew :<module>:generateResourceAccessorsForCommonMain` or the next build has run.
 - Previews are `private`.
 - When the project uses Compose, the full list of Compose rules follows this text.
 

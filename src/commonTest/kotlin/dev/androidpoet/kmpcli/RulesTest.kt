@@ -482,6 +482,15 @@ class RulesTest {
     }
 
     @Test
+    fun test_kmpRules_composeSection_saysWhereResourcesLiveAndWhatGeneratesRes() {
+        val compose = KMP_RULES.substringAfter("## Compose Multiplatform").substringBefore("## Architecture")
+
+        val names = listOf("`src/commonMain/composeResources/`", "generateResourceAccessorsForCommonMain")
+
+        names.forEach { assertTrue(it in compose, it) }
+    }
+
+    @Test
     fun test_kmpRules_kotlinSection_forbidsSilencingLints() {
         val kotlin = KMP_RULES.substringAfter("## Kotlin").substringBefore("## Platform code")
 
