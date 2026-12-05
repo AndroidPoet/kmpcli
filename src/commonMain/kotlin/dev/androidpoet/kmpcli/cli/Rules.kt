@@ -382,21 +382,34 @@ private fun namesOf(marker: String): List<String> = listOfNotNull(marker, PLUGIN
 private fun turnsOff(line: String, marker: String): Boolean = marker == "allWarningsAsErrors" && "false" in line
 
 /**
+ * How the entries start that are no check with a task: what a library or a compiler setting of the build asks of
+ * a change. Told to "run each one", an agent looks for a command that is not there.
+ */
+private val NOTE_STARTS = listOf("Koin:", "Room:", "kotlinx.serialization:", "explicit API mode:", "warnings are errors")
+
+/**
  * The linters that a project with these [buildFiles] (their text) names, as a section that tells
  * the agent to run them, or null when it names none. A rule the agent is only told about may be
  * skipped; a command it is told to run fails.
  */
 fun projectChecks(buildFiles: List<String>): String? {
     val lines = buildFiles.flatMap(::liveLines)
-    val checks = CHECK_MARKERS
+    val (notes, checks) = CHECK_MARKERS
         .filter { (marker, _) -> lines.any { line -> namesOf(marker).any { it in line } && !turnsOff(line, marker) } }
         .map { it.second }
         .distinct()
-    if (checks.isEmpty()) return null
-    return "## This project's checks\n\nThe build names these. Run each one that the module you changed applies, " +
-        "and fix what it\nreports, before you say the work is done. Where CI runs one under another task name\n" +
-        "(`detektAll`), run the task CI runs:\n\n" + checks.joinToString("\n") { "- $it" } +
-        checks.firstNotNullOfOrNull { VARIANT_TASK.find(it) }?.let { "\n\n" + flavoredTasks(it.groupValues[1]) }.orEmpty()
+        .partition { text -> NOTE_STARTS.any(text::startsWith) }
+    val checkSection = checks.takeIf { it.isNotEmpty() }?.let {
+        "## This project's checks\n\nThe build names these. Run each one that the module you changed applies, " +
+            "and fix what it\nreports, before you say the work is done. Where CI runs one under another task name\n" +
+            "(`detektAll`), run the task CI runs:\n\n" + checks.joinToString("\n") { "- $it" } +
+            checks.firstNotNullOfOrNull { VARIANT_TASK.find(it) }?.let { "\n\n" + flavoredTasks(it.groupValues[1]) }.orEmpty()
+    }
+    val noteSection = notes.takeIf { it.isNotEmpty() }?.let {
+        "## What this project's build means for your change\n\nNo task checks these; a mistake here compiles " +
+            "and shows later:\n\n" + notes.joinToString("\n") { "- $it" }
+    }
+    return listOfNotNull(checkSection, noteSection).takeIf { it.isNotEmpty() }?.joinToString("\n\n")
 }
 
 /** A step that runs Gradle or a script of the repository: the command, then what it is given. */

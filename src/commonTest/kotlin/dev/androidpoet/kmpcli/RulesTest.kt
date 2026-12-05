@@ -498,6 +498,28 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_checkAndLibrary_putsTheLibraryUnderItsOwnHeading() {
+        val build = listOf("plugins { id(\"dev.detekt\") }", "koin = { module = \"io.insert-koin:koin-core\" }")
+
+        val section = projectChecks(build).orEmpty()
+
+        val checks = section.substringAfter("## This project's checks").substringBefore("## What this project's build means")
+        val notes = section.substringAfter("## What this project's build means for your change")
+        assertTrue("`./gradlew detekt`" in checks && "Koin:" !in checks, checks)
+        assertTrue("- Koin:" in notes && "detekt" !in notes, notes)
+    }
+
+    @Test
+    fun test_projectChecks_libraryOnly_hasNoChecksHeading() {
+        val build = listOf("kotlin { explicitApi() }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertFalse("## This project's checks" in section, section)
+        assertTrue(section.startsWith("## What this project's build means for your change"), section)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 
