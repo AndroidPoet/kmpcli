@@ -468,6 +468,16 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_detekt2_saysThePlainTaskMayCheckNothingToo() {
+        val build = listOf("plugins { id(\"dev.detekt\") }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("`NO-SOURCE`" in section, section)
+        assertFalse("detektMetadataCommonMain" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_sqlDelight_namesTheMigrationCheck() {
         val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
 
@@ -503,7 +513,7 @@ class RulesTest {
 
         assertTrue(printed.startsWith(KMP_RULES))
         assertTrue(COMPOSE_RULES in printed)
-        assertTrue(printed.endsWith("- detekt: `./gradlew detekt`"))
+        assertTrue(printed.endsWith("`./gradlew :<module>:tasks --all` lists them"), printed.takeLast(200))
     }
 
     @Test

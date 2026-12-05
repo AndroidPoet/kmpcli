@@ -295,7 +295,10 @@ private val CHECK_MARKERS = listOf(
         "detekt: `./gradlew detekt`. In a multiplatform module that task reads `src/main` only, unless the build sets " +
         "`source`: where it ends as `NO-SOURCE` it checked nothing, and the task of the source set is the one to run " +
         "(`detektMetadataCommonMain`, `detektJvmMain`)",
-    "dev.detekt" to "detekt: `./gradlew detekt`",
+    "dev.detekt" to
+        "detekt: `./gradlew detekt`. In a multiplatform module that task reads `src/main` only, unless the build sets " +
+        "`source`: where it ends as `NO-SOURCE` it checked nothing. Run the detekt task of the source set you changed; " +
+        "`./gradlew :<module>:tasks --all` lists them",
     "explicitApi" to EXPLICIT_API,
     "-Xexplicit-api" to EXPLICIT_API,
     "allWarningsAsErrors" to WARNINGS_AS_ERRORS,
