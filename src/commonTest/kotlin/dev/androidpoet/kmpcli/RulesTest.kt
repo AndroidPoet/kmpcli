@@ -515,6 +515,7 @@ class RulesTest {
 
         assertTrue("fails when the app starts" in section, section)
         assertTrue("`verify()` (`checkModules()` in older code)" in section, section)
+        assertTrue("JVM or Android test source set" in section, section)
     }
 
     @Test

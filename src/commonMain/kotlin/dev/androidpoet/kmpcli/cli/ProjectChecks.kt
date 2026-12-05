@@ -120,7 +120,8 @@ private val CHECK_MARKERS = listOf(
         "and fails there with \"Failed to find HTTP client engine implementation\"",
     "io.insert-koin" to
         "Koin: a definition that is missing fails when the app starts, not when it compiles. Where the project has a " +
-        "test that calls `verify()` (`checkModules()` in older code), run it after you change a Koin module; say so if it has none",
+        "test that calls `verify()` (`checkModules()` in older code), run it after you change a Koin module; say so " +
+        "if it has none. `verify()` is JVM only, so look for it in a JVM or Android test source set, not in `commonTest`",
     "androidx.room" to
         "Room: a changed entity needs a higher database version and a migration (or an `AutoMigration`); the same " +
         "version with another schema fails when the app opens a database it made before. Where the build exports " +
