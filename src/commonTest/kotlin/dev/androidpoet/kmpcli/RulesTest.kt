@@ -389,6 +389,34 @@ class RulesTest {
     }
 
     @Test
+    fun test_ciCommands_commandOverTwoLines_isOneCommandWithoutTheBuildScan() {
+        val workflow = "      - run: |\n          ./gradlew --scan --stacktrace \\\n            assembleDebug"
+
+        val commands = ciCommands(listOf(workflow))
+
+        assertEquals(listOf("./gradlew --stacktrace assembleDebug"), commands)
+    }
+
+    @Test
+    fun test_ciCommands_whatIsNoCheck_isLeftOut() {
+        val workflow = """
+            - run: ./gradlew --stacktrace
+            - run: ./gradlew :lib:apiDump
+            - run: ./gradlew :lib:jvmJar -PVERSION_NAME=${'$'}VERSION
+            - run: ./scripts/setup-maven-secrets.sh --auto-renew
+            - run: ./gradlew recordPaparazziDebug
+            path: |
+              ./plugin-dist/
+              ./build/report.zip
+            - run: ./gradlew :lib:apiCheck
+        """.trimIndent()
+
+        val commands = ciCommands(listOf(workflow))
+
+        assertEquals(listOf("./gradlew :lib:apiCheck"), commands)
+    }
+
+    @Test
     fun test_ciChecks_workflowsWithoutGradle_giveNoSection() {
         val workflow = "jobs:\n  site:\n    steps:\n      - run: npm run build"
 
