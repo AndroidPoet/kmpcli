@@ -22,6 +22,7 @@ Usage:
   kmpcli skill                  print a skill file that teaches another agent to use kmpcli
   kmpcli rules                  print the rules for building a Kotlin Multiplatform app
                                 and for writing Compose code
+                                (inside a project, with the Gradle tasks of its own checks)
 
 Options:
   --mode <mode>    supervised (ask before edits and commands, the default),
