@@ -589,6 +589,16 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_dataStore_saysOneInstanceForEachFile() {
+        val catalog = "datastore = { module = \"androidx.datastore:datastore-preferences-core\", version.ref = \"ds\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue(section.startsWith("## What this project's build means for your change"), section)
+        assertTrue("There are multiple DataStores active for the same file" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_ktorServerOnly_saysNothingOfClientEngines() {
         val catalog = "ktor-server-core = { module = \"io.ktor:ktor-server-core\", version.ref = \"ktor\" }"
 
