@@ -134,6 +134,14 @@ private val CHECK_MARKERS = listOf(
         "`extendedConfig = DatabaseConfiguration.Extended(foreignKeyConstraints = true)` in `onConfiguration` of " +
         "`NativeSqliteDriver`, the property `foreign_keys` set to `\"true\"` for `JdbcSqliteDriver`. Where one is " +
         "missing, say so instead of turning it on unasked: rows already stored may break the rule",
+    "cafe.adriel.voyager" to
+        "Voyager: on Android every `Screen` on the stack is saved in a Bundle, so each constructor parameter and " +
+        "each property of a `Screen` has to be Java `Serializable`, or the screen `Parcelable`. A `Context`, a " +
+        "repository or a model that is neither compiles, and fails when the app goes to the background, not when " +
+        "the screen opens. Pass an id and load the rest in the `ScreenModel`; get a dependency inside `Content()`, " +
+        "not as a property with `by inject()`. A model in `commonMain` needs an `expect interface` whose Android " +
+        "`actual` is `java.io.Serializable`. A screen that is on one `Navigator` more than once, or is an anonymous " +
+        "or local class, sets `override val key = uniqueScreenKey`",
     "androidx.paging" to PAGING,
     "app.cash.paging" to PAGING,
     "0.6.x-compat" to
@@ -219,6 +227,7 @@ private val NOTE_STARTS =
         "Coil:",
         "DataStore:",
         "Paging:",
+        "Voyager:",
         "SQLDelight foreign keys:",
         "kotlinx-datetime:",
         "kotlinx.serialization:",
