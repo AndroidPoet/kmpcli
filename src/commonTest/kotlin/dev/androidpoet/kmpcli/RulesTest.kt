@@ -632,6 +632,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_navigationCompose_saysWhatARouteMayHold() {
+        val catalog = "nav = { module = \"org.jetbrains.androidx.navigation:navigation-compose\", version.ref = \"nav\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("could not find any NavType" in section.substringAfter("## What this project's build means"), section)
+    }
+
+    @Test
+    fun test_projectChecks_navigation3Alone_saysNothingOfNavigationCompose() {
+        val catalog = "nav3 = { module = \"org.jetbrains.androidx.navigation3:navigation3-ui\", version.ref = \"nav3\" }"
+
+        val section = projectChecks(listOf("plugins { kotlin(\"multiplatform\") }", catalog)).orEmpty()
+
+        assertTrue("Navigation 3:" in section && "Navigation Compose:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeCompatVersion_saysToKeepTheSuffix() {
         val catalog = "kotlinx-datetime = \"0.7.1-0.6.x-compat\""
 

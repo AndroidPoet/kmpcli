@@ -134,6 +134,13 @@ private val CHECK_MARKERS = listOf(
         "`extendedConfig = DatabaseConfiguration.Extended(foreignKeyConstraints = true)` in `onConfiguration` of " +
         "`NativeSqliteDriver`, the property `foreign_keys` set to `\"true\"` for `JdbcSqliteDriver`. Where one is " +
         "missing, say so instead of turning it on unasked: rows already stored may break the rule",
+    "navigation-compose" to
+        "Navigation Compose: where routes are `@Serializable` classes, a property of a route may be a number, a " +
+        "`Boolean`, a `String`, an enum, or a list or array of those. Any other type (a data class of your own) " +
+        "compiles, and fails when the `NavHost` builds its graph: \"... could not find any NavType for argument " +
+        "...\". Pass an id and load the rest where the screen's view model is. Where the project already passes " +
+        "such a type, it has a `NavType` for it: give that as `typeMap` both to `composable<Route>(typeMap = ...)` " +
+        "and, in a view model, to `savedStateHandle.toRoute<Route>(typeMap)`",
     "cafe.adriel.voyager" to
         "Voyager: on Android every `Screen` on the stack is saved in a Bundle, so each constructor parameter and " +
         "each property of a `Screen` has to be Java `Serializable`, or the screen `Parcelable`. A `Context`, a " +
@@ -227,6 +234,7 @@ private val NOTE_STARTS =
         "Coil:",
         "DataStore:",
         "Paging:",
+        "Navigation Compose:",
         "Voyager:",
         "SQLDelight foreign keys:",
         "kotlinx-datetime:",
