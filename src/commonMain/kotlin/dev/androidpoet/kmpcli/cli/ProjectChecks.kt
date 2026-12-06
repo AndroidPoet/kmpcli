@@ -119,6 +119,13 @@ private val CHECK_MARKERS = listOf(
         "network dependency: `coil-network-ktor3`, with a Ktor engine for each target, or `coil-network-okhttp`, " +
         "which is for Android and the JVM only. Without one the image stays empty and the request fails with " +
         "\"Unable to create a fetcher that supports\" and the URL",
+    NAVIGATION_3 to
+        "Navigation 3: in common code the back stack is made with `rememberNavBackStack(config, ...)`, and every " +
+        "`NavKey` class is registered in that `SavedStateConfiguration` under `polymorphic(NavKey::class)`, with " +
+        "`subclass(...)` or `subclassesOfSealed<...>()`; the overload without a configuration is for Android only. " +
+        "A key that is not registered compiles, and fails when the back stack is serialized: \"Serializer for " +
+        "subclass ... is not found in the polymorphic scope of 'NavKey'\". Add a new key where the others are " +
+        "registered",
     "androidx.datastore" to
         "DataStore: one instance for each file in the whole process. Make it once (a single in the dependency graph, " +
         "or a top-level `val`), never in a composable or in a function that is called more than once. A second " +
@@ -146,6 +153,10 @@ private val CHECK_MARKERS = listOf(
 
 /** The plugin whose note is true only of a Kotlin Multiplatform module; in an Android one `ksp(...)` is right. */
 private const val KSP = "com.google.devtools.ksp"
+private const val NAVIGATION_3 = "navigation3"
+
+/** What is said only in a Kotlin Multiplatform build: in an Android-only one the same library asks for nothing. */
+private val MULTIPLATFORM_ONLY = setOf(KSP, NAVIGATION_3)
 
 /**
  * The Maven coordinates of the plugins whose id is not part of them. The build of the convention plugins, and a
@@ -175,7 +186,18 @@ private fun turnsOff(line: String, marker: String): Boolean = marker == "allWarn
  * a change. Told to "run each one", an agent looks for a command that is not there.
  */
 private val NOTE_STARTS =
-    listOf("Ktor:", "Koin:", "Room:", "KSP:", "Coil:", "DataStore:", "kotlinx.serialization:", "explicit API mode:", "warnings are errors")
+    listOf(
+        "Ktor:",
+        "Koin:",
+        "Room:",
+        "KSP:",
+        "Navigation 3:",
+        "Coil:",
+        "DataStore:",
+        "kotlinx.serialization:",
+        "explicit API mode:",
+        "warnings are errors",
+    )
 
 /**
  * The linters that a project with these [buildFiles] (their text) names, as a section that tells
@@ -185,7 +207,7 @@ private val NOTE_STARTS =
 fun projectChecks(buildFiles: List<String>): String? {
     val lines = buildFiles.flatMap(::liveLines)
     val (notes, checks) = CHECK_MARKERS
-        .filter { (marker, _) -> marker != KSP || buildFiles.any(::isKmpBuild) }
+        .filter { (marker, _) -> marker !in MULTIPLATFORM_ONLY || buildFiles.any(::isKmpBuild) }
         .filter { (marker, _) -> lines.any { line -> namesOf(marker).any { it in line } && !turnsOff(line, marker) } }
         .map { it.second }
         .distinct()

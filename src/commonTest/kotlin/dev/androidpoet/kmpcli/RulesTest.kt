@@ -570,6 +570,27 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_navigation3InAMultiplatformBuild_saysEveryKeyIsRegistered() {
+        val build = "plugins { kotlin(\"multiplatform\") }"
+        val catalog = "nav3-ui = { module = \"org.jetbrains.androidx.navigation3:navigation3-ui\", version.ref = \"nav3\" }"
+
+        val section = projectChecks(listOf(build, catalog)).orEmpty()
+
+        assertTrue(section.startsWith("## What this project's build means for your change"), section)
+        assertTrue("`polymorphic(NavKey::class)`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_navigation3InAnAndroidOnlyBuild_saysNothingOfRegisteringKeys() {
+        val build = "plugins { id(\"com.android.application\") }"
+        val catalog = "nav3-ui = { module = \"androidx.navigation3:navigation3-ui\", version.ref = \"nav3\" }"
+
+        val section = projectChecks(listOf(build, catalog)).orEmpty()
+
+        assertTrue("Navigation 3:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_coil3_saysNetworkImagesNeedTheirOwnDependency() {
         val catalog = "coil-compose = { module = \"io.coil-kt.coil3:coil-compose\", version.ref = \"coil\" }"
 
