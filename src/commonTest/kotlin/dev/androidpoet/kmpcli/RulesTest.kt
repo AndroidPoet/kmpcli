@@ -704,9 +704,31 @@ class RulesTest {
     fun test_projectChecks_datetimeInMultiplatformBuild_saysWhatTheWebNeedsForTimeZones() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 
-        val section = projectChecks(listOf("plugins { kotlin(\"multiplatform\") }", catalog)).orEmpty()
+        val section = projectChecks(
+            listOf("plugins { kotlin(\"multiplatform\") }\nkotlin {\n    wasmJs { browser() }\n}", catalog),
+        ).orEmpty()
 
         assertTrue("@js-joda/timezone" in section.substringAfter("## What this project's build means"), section)
+    }
+
+    @Test
+    fun test_projectChecks_datetimeWithoutWebTarget_saysNothingOfTheWeb() {
+        val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
+        val build = "plugins { kotlin(\"multiplatform\") }\nkotlin {\n    iosArm64()\n    js2()\n    testTask { useKarma { nodejs {} } }\n}"
+
+        val section = projectChecks(listOf(build, catalog)).orEmpty()
+
+        assertTrue("js-joda" !in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_datetimeWithTimeZonesAdded_saysNothingOfTheWeb() {
+        val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
+        val build = "plugins { kotlin(\"multiplatform\") }\nkotlin { js(IR) }\nimplementation(npm(\"@js-joda/timezone\", \"2\"))"
+
+        val section = projectChecks(listOf(build, catalog)).orEmpty()
+
+        assertTrue("on the web" !in section, section)
     }
 
     @Test

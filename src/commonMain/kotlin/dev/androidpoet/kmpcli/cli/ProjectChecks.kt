@@ -230,6 +230,9 @@ private const val NAVIGATION_3 = "navigation3"
 private const val DATETIME = "kotlinx-datetime"
 private const val COIL = "io.coil-kt.coil3"
 
+/** A `js` or `wasmJs` target as a build file declares it: `js {`, `js(IR)`, `wasmJs()`. Not `nodejs {`. */
+private val WEB_TARGET = Regex("""\b(js|wasmJs)\s*[({]""")
+
 /** What is said only in a Kotlin Multiplatform build: in an Android-only one the same library asks for nothing. */
 private val MULTIPLATFORM_ONLY = setOf(KSP, NAVIGATION_3, DATETIME)
 
@@ -294,6 +297,8 @@ fun projectChecks(buildFiles: List<String>): String? {
         .filter { (marker, _) -> marker !in MULTIPLATFORM_ONLY || buildFiles.any(::isKmpBuild) }
         // A build that already names one of Coil's network artifacts has nothing to be told about them.
         .filter { (marker, _) -> marker != COIL || lines.none { "coil-network" in it } }
+        // The web note is for a build with a web target that has not yet added the time zones.
+        .filter { (marker, _) -> marker != DATETIME || (lines.any(WEB_TARGET::containsMatchIn) && lines.none { "js-joda" in it }) }
         .filter { (marker, _) -> lines.any { line -> namesOf(marker).any { it in line } && !turnsOff(line, marker) } }
         .map { it.second }
         .distinct()
