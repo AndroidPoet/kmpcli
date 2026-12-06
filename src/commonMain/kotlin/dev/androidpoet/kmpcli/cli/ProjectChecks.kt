@@ -155,6 +155,12 @@ private val CHECK_MARKERS = listOf(
         "after a look at `isAcknowledged`) or, for a consumable, consume it (`consumeAsync()`). Call " +
         "`queryPurchasesAsync()` when the client connects and in `onResume()`, so that a purchase finished while " +
         "the app was closed is handled too",
+    "purchases-kmp" to
+        "RevenueCat: before 3.0.0 the version of purchases-kmp is written `X+Y`, and the iOS app must link " +
+        "`PurchasesHybridCommon` (with the `-ui` artifact also `PurchasesHybridCommonUI`) at exactly `Y`, by Swift " +
+        "Package Manager or CocoaPods. A new version in Gradle alone builds for Android and fails only when iOS " +
+        "links, so change both together and build the iOS app. From 3.0.0 the library brings the iOS side itself: " +
+        "moving up to it, take those two native dependencies out of the iOS project",
     DATETIME to
         "kotlinx-datetime on the web: a module with a `js` or `wasmJs` target has only the system time zone there " +
         "until it adds `npm(\"@js-joda/timezone\", ...)` to that source set and declares the module in Kotlin " +
@@ -274,6 +280,7 @@ private val NOTE_STARTS =
         "DataStore:",
         "Paging:",
         "Play Billing:",
+        "RevenueCat:",
         "AdMob:",
         "Hilt:",
         "Navigation Compose:",

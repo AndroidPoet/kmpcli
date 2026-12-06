@@ -732,6 +732,25 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_purchasesKmp_saysTheIosFrameworkMustMatchBeforeThree() {
+        val catalog = "purchases = { module = \"com.revenuecat.purchases:purchases-kmp-core\", version = \"2.2.17+17.26.1\" }"
+
+        val section = projectChecks(listOf("plugins { kotlin(\"multiplatform\") }", catalog)).orEmpty()
+
+        assertTrue("PurchasesHybridCommon" in section && "fails only when iOS links" in section, section)
+        assertTrue("run each one" !in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_revenueCatAndroidSdk_saysNothingOfTheIosFramework() {
+        val catalog = "purchases = { module = \"com.revenuecat.purchases:purchases\", version = \"8.20.0\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("PurchasesHybridCommon" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 

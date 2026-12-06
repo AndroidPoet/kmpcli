@@ -126,10 +126,11 @@ in a build with product flavors, and that a module on `com.android.kotlin.multip
 a `lint` task only when it also applies `com.android.lint`. kmpcli does not run them itself. What
 has no task to run (Room, DataStore, Paging, Hilt, SQLDelight's foreign keys, kotlinx.serialization,
 Koin, Ktor, Coil, Voyager, what a Navigation Compose route may hold, test ads for AdMob,
-acknowledging a Play Billing purchase, the compatibility version of kotlinx-datetime, the two
-compiler settings, and in a Kotlin Multiplatform build that KSP wants its processor added for
-each target, Navigation 3 wants every key registered and, with a web target, kotlinx-datetime
-has one time zone there) comes under its own heading, as what the build means for a change.
+acknowledging a Play Billing purchase, the iOS framework that RevenueCat's purchases-kmp needs
+before 3.0.0, the compatibility version of kotlinx-datetime, the two compiler settings, and in
+a Kotlin Multiplatform build that KSP wants its processor added for each target, Navigation 3
+wants every key registered and, with a web target, kotlinx-datetime has one time zone there)
+comes under its own heading, as what the build means for a change.
 
 **What CI runs.** When the repository has CI configuration (`.github/workflows`, CircleCI, GitLab
 CI, Bitrise), the rules also end with the commands it runs, as written there: Gradle (`./gradlew
