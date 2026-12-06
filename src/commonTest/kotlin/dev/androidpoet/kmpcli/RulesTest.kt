@@ -551,6 +551,25 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_kspInAMultiplatformBuild_saysAProcessorIsAddedPerTarget() {
+        val build = "plugins { kotlin(\"multiplatform\"); id(\"com.google.devtools.ksp\") }"
+
+        val section = projectChecks(listOf(build)).orEmpty()
+
+        assertTrue(section.startsWith("## What this project's build means for your change"), section)
+        assertTrue("`add(\"kspIosArm64\", ...)`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_kspInAnAndroidOnlyBuild_saysNothingOfTargets() {
+        val build = "plugins { id(\"com.android.application\"); id(\"com.google.devtools.ksp\") }"
+
+        val section = projectChecks(listOf(build)).orEmpty()
+
+        assertTrue("KSP:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_ktorServerOnly_saysNothingOfClientEngines() {
         val catalog = "ktor-server-core = { module = \"io.ktor:ktor-server-core\", version.ref = \"ktor\" }"
 

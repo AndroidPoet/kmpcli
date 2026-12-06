@@ -126,7 +126,16 @@ private val CHECK_MARKERS = listOf(
         "Room: a changed entity needs a higher database version and a migration (or an `AutoMigration`); the same " +
         "version with another schema fails when the app opens a database it made before. Where the build exports " +
         "schemas (`room { schemaDirectory(...) }`), build the module and commit the schema file it writes",
+    KSP to
+        "KSP: in a Kotlin Multiplatform module a processor is added for each target by name, as " +
+        "`add(\"kspAndroid\", ...)` and `add(\"kspIosArm64\", ...)`, with `kspJvmTest` and the like for tests; a " +
+        "plain `ksp(...)` is a build error there since KSP 2.3.12. A target left without the processor has no " +
+        "generated code, which shows only when that target is built, so add it for every target the module declares. " +
+        "`./gradlew :<module>:dependencies | grep ksp` lists the names",
 )
+
+/** The plugin whose note is true only of a Kotlin Multiplatform module; in an Android one `ksp(...)` is right. */
+private const val KSP = "com.google.devtools.ksp"
 
 /**
  * The Maven coordinates of the plugins whose id is not part of them. The build of the convention plugins, and a
@@ -155,7 +164,7 @@ private fun turnsOff(line: String, marker: String): Boolean = marker == "allWarn
  * How the entries start that are no check with a task: what a library or a compiler setting of the build asks of
  * a change. Told to "run each one", an agent looks for a command that is not there.
  */
-private val NOTE_STARTS = listOf("Ktor:", "Koin:", "Room:", "kotlinx.serialization:", "explicit API mode:", "warnings are errors")
+private val NOTE_STARTS = listOf("Ktor:", "Koin:", "Room:", "KSP:", "kotlinx.serialization:", "explicit API mode:", "warnings are errors")
 
 /**
  * The linters that a project with these [buildFiles] (their text) names, as a section that tells
@@ -165,6 +174,7 @@ private val NOTE_STARTS = listOf("Ktor:", "Koin:", "Room:", "kotlinx.serializati
 fun projectChecks(buildFiles: List<String>): String? {
     val lines = buildFiles.flatMap(::liveLines)
     val (notes, checks) = CHECK_MARKERS
+        .filter { (marker, _) -> marker != KSP || buildFiles.any(::isKmpBuild) }
         .filter { (marker, _) -> lines.any { line -> namesOf(marker).any { it in line } && !turnsOff(line, marker) } }
         .map { it.second }
         .distinct()
