@@ -126,6 +126,14 @@ private val CHECK_MARKERS = listOf(
         "A key that is not registered compiles, and fails when the back stack is serialized: \"Serializer for " +
         "subclass ... is not found in the polymorphic scope of 'NavKey'\". Add a new key where the others are " +
         "registered",
+    "app.cash.sqldelight:" to
+        "SQLDelight foreign keys: SQLite checks no foreign key until the connection turns that on, so a `REFERENCES` " +
+        "or an `ON DELETE CASCADE` in a `.sq` file compiles and may do nothing. Each driver turns it on in its own " +
+        "way, and one platform can have it on while another has not. Before you rely on one, read where the project " +
+        "makes each driver: `db.setForeignKeyConstraintsEnabled(true)` in `onOpen` of `AndroidSqliteDriver.Callback`, " +
+        "`extendedConfig = DatabaseConfiguration.Extended(foreignKeyConstraints = true)` in `onConfiguration` of " +
+        "`NativeSqliteDriver`, the property `foreign_keys` set to `\"true\"` for `JdbcSqliteDriver`. Where one is " +
+        "missing, say so instead of turning it on unasked: rows already stored may break the rule",
     "androidx.paging" to PAGING,
     "app.cash.paging" to PAGING,
     "0.6.x-compat" to
@@ -211,6 +219,7 @@ private val NOTE_STARTS =
         "Coil:",
         "DataStore:",
         "Paging:",
+        "SQLDelight foreign keys:",
         "kotlinx-datetime:",
         "kotlinx.serialization:",
         "explicit API mode:",

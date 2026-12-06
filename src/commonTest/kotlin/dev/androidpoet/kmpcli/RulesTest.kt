@@ -605,6 +605,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_sqlDelightDriver_saysForeignKeysAreOffUntilTurnedOn() {
+        val catalog = "sqldelight-native = { module = \"app.cash.sqldelight:native-driver\", version.ref = \"sqldelight\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("foreignKeyConstraints = true" in section.substringAfter("## What this project's build means"), section)
+    }
+
+    @Test
+    fun test_projectChecks_sqlDelightPluginAlone_saysNothingOfForeignKeys() {
+        val catalog = "sqldelight = { id = \"app.cash.sqldelight\", version.ref = \"sqldelight\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("verifySqlDelightMigration" in section && "foreign keys" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeCompatVersion_saysToKeepTheSuffix() {
         val catalog = "kotlinx-datetime = \"0.7.1-0.6.x-compat\""
 
