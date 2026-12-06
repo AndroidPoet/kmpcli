@@ -126,6 +126,8 @@ private val CHECK_MARKERS = listOf(
         "A key that is not registered compiles, and fails when the back stack is serialized: \"Serializer for " +
         "subclass ... is not found in the polymorphic scope of 'NavKey'\". Add a new key where the others are " +
         "registered",
+    "androidx.paging" to PAGING,
+    "app.cash.paging" to PAGING,
     "0.6.x-compat" to
         "kotlinx-datetime: the version ends in `-0.6.x-compat`, the build that still has `kotlinx.datetime.Instant` " +
         "and `kotlinx.datetime.Clock` for libraries compiled against them. Keep the suffix when you raise the " +
@@ -158,6 +160,13 @@ private val CHECK_MARKERS = listOf(
 )
 
 /** The plugin whose note is true only of a Kotlin Multiplatform module; in an Android one `ksp(...)` is right. */
+private const val PAGING =
+    "Paging: end the `Flow<PagingData>` with `.cachedIn(viewModelScope)` where the view model makes it. Without that " +
+        "it works until the flow is collected a second time (the screen comes back, the device turns), and then " +
+        "throws \"Attempt to collect twice from pageEventFlow\". `pagingSourceFactory` makes a new `PagingSource` on " +
+        "every call: one kept in a `val` and returned again throws \"An instance of PagingSource was re-used\" at " +
+        "the first refresh"
+
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
 private const val COIL = "io.coil-kt.coil3"
@@ -201,6 +210,7 @@ private val NOTE_STARTS =
         "Navigation 3:",
         "Coil:",
         "DataStore:",
+        "Paging:",
         "kotlinx-datetime:",
         "kotlinx.serialization:",
         "explicit API mode:",

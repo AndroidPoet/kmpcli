@@ -583,6 +583,28 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_paging_saysThePagingFlowIsCached() {
+        val catalog = "paging-compose = { module = \"app.cash.paging:paging-compose-common\", version.ref = \"paging\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("cachedIn(viewModelScope)" in section.substringAfter("## What this project's build means"), section)
+    }
+
+    @Test
+    fun test_projectChecks_bothPagingGroups_sayItOnce() {
+        val catalog =
+            """
+            paging-common = { module = "androidx.paging:paging-common", version.ref = "paging" }
+            paging-compose = { module = "app.cash.paging:paging-compose-common", version.ref = "cashPaging" }
+            """.trimIndent()
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertEquals(1, section.split("Paging: end the").size - 1, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeCompatVersion_saysToKeepTheSuffix() {
         val catalog = "kotlinx-datetime = \"0.7.1-0.6.x-compat\""
 
