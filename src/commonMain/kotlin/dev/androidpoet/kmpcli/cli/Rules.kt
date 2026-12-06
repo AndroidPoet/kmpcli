@@ -233,6 +233,18 @@ internal fun liveLines(text: String): List<String> {
 
 private val KMP_MARKERS = listOf("org.jetbrains.kotlin.multiplatform", "kotlin(\"multiplatform\")", "kotlinMultiplatform")
 
+private val MODULE_PATH = Regex("""["'](:[A-Za-z0-9_.:-]+)["']""")
+
+/**
+ * The directories, relative to the root of the build, of the modules that a settings file with this [text]
+ * includes. A quoted string that starts with `:` is a module's path there, whether `include` spans one line or
+ * many. A module whose directory the settings file moves elsewhere is looked for where its path says, and not found.
+ */
+fun includedModules(text: String): List<String> = liveLines(text)
+    .flatMap { line -> MODULE_PATH.findAll(line).map { it.groupValues[1].trim(':').replace(':', '/') } }
+    .filter(String::isNotEmpty)
+    .distinct()
+
 /** Whether a Gradle build file or version catalog with this [text] belongs to a Kotlin Multiplatform build. */
 fun isKmpBuild(text: String): Boolean = liveLines(text).any { line -> KMP_MARKERS.any { it in line } }
 

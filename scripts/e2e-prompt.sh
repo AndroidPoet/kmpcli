@@ -109,6 +109,10 @@ check "a build below the root of its repository gets that repository's workflows
 echo 'gitdir: /somewhere' > "$tmp/tree/.git"; echo '          command: ./gradlew check' > "$tmp/tree/.circleci/config.yml"
 check "CircleCI's configuration is read too, also where .git is a file" '(cd "$tmp/tree" && "$bin" rules) | grep -q "gradlew check"'
 check "inside a project it ends with that project's checks" '(cd "$tmp/kmp/shared" && "$bin" rules) | grep -q "verifySqlDelightMigration"'
+echo 'include(":shared", ":server")' >> "$tmp/kmp/settings.gradle.kts"; mkdir "$tmp/kmp/server"
+echo 'plugins { id("app.cash.licensee") }' > "$tmp/kmp/server/build.gradle.kts"
+check "at the root it has the checks that only a module's build file names" '(cd "$tmp/kmp" && "$bin" rules) | grep -q "gradlew licensee"'
+check "and inside one module, not those of the module next to it" '! (cd "$tmp/kmp/shared" && "$bin" rules) | grep -q "gradlew licensee"'
 check "and outside one it has no such section" '! "$bin" rules | grep -q "This project.s checks"'
 
 "$bin" stop --all >/dev/null 2>&1

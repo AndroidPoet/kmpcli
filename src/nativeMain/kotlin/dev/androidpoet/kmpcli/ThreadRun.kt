@@ -8,6 +8,7 @@ import dev.androidpoet.kmpcli.agent.agentNamed
 import dev.androidpoet.kmpcli.agent.session
 import dev.androidpoet.kmpcli.cli.BUILD_FILES
 import dev.androidpoet.kmpcli.cli.CHECKPOINT_COMMAND
+import dev.androidpoet.kmpcli.cli.includedModules
 import dev.androidpoet.kmpcli.cli.threadRules
 import dev.androidpoet.kmpcli.model.ApprovalDecision
 import dev.androidpoet.kmpcli.model.PermissionMode
@@ -375,13 +376,30 @@ private const val PROJECT_LEVELS = 6
 
 private val SETTINGS_FILES = listOf("settings.gradle.kts", "settings.gradle")
 
+/** How many modules below a directory have their build files read: enough for an app, and a bound on a huge build. */
+private const val MODULES_READ = 80
+
+private val MODULE_BUILD_FILES = listOf("build.gradle.kts", "build.gradle")
+
 /**
  * The build files of [directory] and of the directories above it, where the root of a build
  * says what its modules are built with. The directory with the settings file is that root:
  * a build file above it belongs to something else, and says nothing about this project.
+ * The modules below [directory] that the settings file includes are read too: a thread at the
+ * root may change any of them, and a target or a plugin is often named only in a module.
  */
-internal fun buildFilesAround(directory: String): List<String> =
-    levelsOfBuild(directory).flatMap { level -> BUILD_FILES.mapNotNull { file -> readText("$level/$file") } }
+internal fun buildFilesAround(directory: String): List<String> {
+    val levels = levelsOfBuild(directory)
+    val root = levels.last()
+    val modules = SETTINGS_FILES
+        .mapNotNull { readText("$root/$it") }
+        .flatMap(::includedModules)
+        .map { "$root/$it" }
+        .filter { it.startsWith("$directory/") }
+        .take(MODULES_READ)
+    return levels.flatMap { level -> BUILD_FILES.mapNotNull { file -> readText("$level/$file") } } +
+        modules.flatMap { module -> MODULE_BUILD_FILES.mapNotNull { file -> readText("$module/$file") } }
+}
 
 /** [directory] and the directories above it, up to the root of the build it is in. */
 private fun levelsOfBuild(directory: String): List<String> {

@@ -4,6 +4,7 @@ import dev.androidpoet.kmpcli.cli.COMPOSE_RULES
 import dev.androidpoet.kmpcli.cli.KMP_RULES
 import dev.androidpoet.kmpcli.cli.ciChecks
 import dev.androidpoet.kmpcli.cli.ciCommands
+import dev.androidpoet.kmpcli.cli.includedModules
 import dev.androidpoet.kmpcli.cli.isComposeBuild
 import dev.androidpoet.kmpcli.cli.isKmpBuild
 import dev.androidpoet.kmpcli.cli.printedRules
@@ -705,6 +706,24 @@ class RulesTest {
         val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
 
         assertTrue("js-joda" !in section, section)
+    }
+
+    @Test
+    fun test_includedModules_kotlinAndGroovyIncludes_givesEachModulesDirectory() {
+        val settings =
+            """
+            rootProject.name = "app"
+            include(":composeApp", ":core:data")
+            include(
+                ":feature:home",
+            )
+            include ':legacy'
+            // include(":removed")
+            """.trimIndent()
+
+        val modules = includedModules(settings)
+
+        assertEquals(listOf("composeApp", "core/data", "feature/home", "legacy"), modules)
     }
 
     @Test
