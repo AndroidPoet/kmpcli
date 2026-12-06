@@ -681,6 +681,15 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_playBilling_saysAPurchaseIsAcknowledged() {
+        val catalog = "billing-ktx = { group = \"com.android.billingclient\", name = \"billing-ktx\", version.ref = \"billing\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("within three days" in section.substringAfter("## What this project's build means"), section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeCompatVersion_saysToKeepTheSuffix() {
         val catalog = "kotlinx-datetime = \"0.7.1-0.6.x-compat\""
 

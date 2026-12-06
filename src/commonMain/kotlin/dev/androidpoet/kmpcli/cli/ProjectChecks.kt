@@ -145,6 +145,13 @@ private val CHECK_MARKERS = listOf(
     "dagger.hilt.android" to HILT,
     "play-services-ads\"" to ADMOB,
     "play-services-ads:" to ADMOB,
+    "com.android.billingclient" to
+        "Play Billing: a purchase that is not acknowledged within three days is refunded by Google Play and what " +
+        "it bought is taken away; code that forgets it compiles and passes a test purchase. Where a purchase is " +
+        "granted, and only when its state is `PURCHASED` (not `PENDING`), acknowledge it (`acknowledgePurchase()`, " +
+        "after a look at `isAcknowledged`) or, for a consumable, consume it (`consumeAsync()`). Call " +
+        "`queryPurchasesAsync()` when the client connects and in `onResume()`, so that a purchase finished while " +
+        "the app was closed is handled too",
     "cafe.adriel.voyager" to
         "Voyager: on Android every `Screen` on the stack is saved in a Bundle, so each constructor parameter and " +
         "each property of a `Screen` has to be Java `Serializable`, or the screen `Parcelable`. A `Context`, a " +
@@ -253,6 +260,7 @@ private val NOTE_STARTS =
         "Coil:",
         "DataStore:",
         "Paging:",
+        "Play Billing:",
         "AdMob:",
         "Hilt:",
         "Navigation Compose:",
@@ -286,8 +294,8 @@ fun projectChecks(buildFiles: List<String>): String? {
             checks.firstNotNullOfOrNull { VARIANT_TASK.find(it) }?.let { "\n\n" + flavoredTasks(it.groupValues[1]) }.orEmpty()
     }
     val noteSection = notes.takeIf { it.isNotEmpty() }?.let {
-        "## What this project's build means for your change\n\nNo task checks these; a mistake here compiles " +
-            "and shows later:\n\n" + notes.joinToString("\n") { "- $it" }
+        "## What this project's build means for your change\n\nNo task checks these. A mistake here " +
+            "compiles, and shows when the app runs or after it ships:\n\n" + notes.joinToString("\n") { "- $it" }
     }
     return listOfNotNull(checkSection, noteSection).takeIf { it.isNotEmpty() }?.joinToString("\n\n")
 }
