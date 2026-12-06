@@ -141,6 +141,8 @@ private val CHECK_MARKERS = listOf(
         "...\". Pass an id and load the rest where the screen's view model is. Where the project already passes " +
         "such a type, it has a `NavType` for it: give that as `typeMap` both to `composable<Route>(typeMap = ...)` " +
         "and, in a view model, to `savedStateHandle.toRoute<Route>(typeMap)`",
+    "hilt-android" to HILT,
+    "dagger.hilt.android" to HILT,
     "cafe.adriel.voyager" to
         "Voyager: on Android every `Screen` on the stack is saved in a Bundle, so each constructor parameter and " +
         "each property of a `Screen` has to be Java `Serializable`, or the screen `Parcelable`. A `Context`, a " +
@@ -190,6 +192,14 @@ private const val PAGING =
         "every call: one kept in a `val` and returned again throws \"An instance of PagingSource was re-used\" at " +
         "the first refresh"
 
+private const val HILT =
+    "Hilt: nothing is injected into an Android class that lacks `@AndroidEntryPoint`. A new `Activity`, `Fragment`, " +
+        "`Service` or `BroadcastReceiver` with an `@Inject lateinit var` compiles without the annotation and fails " +
+        "when it runs: the field was never set. An annotated fragment in an activity without it fails with \"Hilt " +
+        "Fragments must be attached to an @AndroidEntryPoint Activity\". Annotate the class and the activity that " +
+        "hosts it. A view model that `hiltViewModel()` makes needs `@HiltViewModel` and an `@Inject constructor`; " +
+        "without them it also compiles, and cannot be created when the screen opens"
+
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
 private const val COIL = "io.coil-kt.coil3"
@@ -234,6 +244,7 @@ private val NOTE_STARTS =
         "Coil:",
         "DataStore:",
         "Paging:",
+        "Hilt:",
         "Navigation Compose:",
         "Voyager:",
         "SQLDelight foreign keys:",

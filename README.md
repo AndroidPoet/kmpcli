@@ -122,7 +122,7 @@ and to fix what they report, and to use the task the project's CI runs where tha
 (`detektAll`). It is also told that a task named for the `Debug` variant has the flavor in its name
 in a build with product flavors, and that a module on `com.android.kotlin.multiplatform.library` has
 a `lint` task only when it also applies `com.android.lint`. kmpcli does not run them itself. What
-has no task to run (Room, DataStore, Paging, SQLDelight's foreign keys, kotlinx.serialization,
+has no task to run (Room, DataStore, Paging, Hilt, SQLDelight's foreign keys, kotlinx.serialization,
 Koin, Ktor, Coil, Voyager, what a Navigation Compose route may hold, the compatibility version
 of kotlinx-datetime, the two compiler settings, and in a Kotlin Multiplatform build that KSP
 wants its processor added for each target and Navigation 3 wants every key registered) comes

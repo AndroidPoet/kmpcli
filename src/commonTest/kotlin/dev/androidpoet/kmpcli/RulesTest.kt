@@ -650,6 +650,19 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_hiltPluginAndLibrary_sayOnceWhatNeedsAnEntryPoint() {
+        val catalog =
+            """
+            hilt-android = { module = "com.google.dagger:hilt-android", version.ref = "hilt" }
+            hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
+            """.trimIndent()
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertEquals(1, section.split("Hilt: nothing is injected").size - 1, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeCompatVersion_saysToKeepTheSuffix() {
         val catalog = "kotlinx-datetime = \"0.7.1-0.6.x-compat\""
 
