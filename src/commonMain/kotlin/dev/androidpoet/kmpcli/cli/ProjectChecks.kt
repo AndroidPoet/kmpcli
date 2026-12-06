@@ -114,7 +114,7 @@ private val CHECK_MARKERS = listOf(
         "the schema the `.sq` files now describe. Where the project keeps migrations, a changed table needs a new one",
     "kotlinx-serialization" to SERIALIZATION,
     "kotlinx.serialization" to SERIALIZATION,
-    "io.coil-kt.coil3" to
+    COIL to
         "Coil: Coil 3 loads nothing from the network by itself. A module that shows an image from a URL needs one " +
         "network dependency: `coil-network-ktor3`, with a Ktor engine for each target, or `coil-network-okhttp`, " +
         "which is for Android and the JVM only. Without one the image stays empty and the request fails with " +
@@ -154,6 +154,7 @@ private val CHECK_MARKERS = listOf(
 /** The plugin whose note is true only of a Kotlin Multiplatform module; in an Android one `ksp(...)` is right. */
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
+private const val COIL = "io.coil-kt.coil3"
 
 /** What is said only in a Kotlin Multiplatform build: in an Android-only one the same library asks for nothing. */
 private val MULTIPLATFORM_ONLY = setOf(KSP, NAVIGATION_3)
@@ -208,6 +209,8 @@ fun projectChecks(buildFiles: List<String>): String? {
     val lines = buildFiles.flatMap(::liveLines)
     val (notes, checks) = CHECK_MARKERS
         .filter { (marker, _) -> marker !in MULTIPLATFORM_ONLY || buildFiles.any(::isKmpBuild) }
+        // A build that already names one of Coil's network artifacts has nothing to be told about them.
+        .filter { (marker, _) -> marker != COIL || lines.none { "coil-network" in it } }
         .filter { (marker, _) -> lines.any { line -> namesOf(marker).any { it in line } && !turnsOff(line, marker) } }
         .map { it.second }
         .distinct()

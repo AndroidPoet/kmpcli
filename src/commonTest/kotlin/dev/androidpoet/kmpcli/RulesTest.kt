@@ -570,6 +570,19 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_coil3WithANetworkArtifact_saysNothingOfCoil() {
+        val catalog =
+            """
+            coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+            coil-network = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
+            """.trimIndent()
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("Coil:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_navigation3InAMultiplatformBuild_saysEveryKeyIsRegistered() {
         val build = "plugins { kotlin(\"multiplatform\") }"
         val catalog = "nav3-ui = { module = \"org.jetbrains.androidx.navigation3:navigation3-ui\", version.ref = \"nav3\" }"
