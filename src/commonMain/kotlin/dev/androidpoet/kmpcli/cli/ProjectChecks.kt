@@ -126,6 +126,12 @@ private val CHECK_MARKERS = listOf(
         "A key that is not registered compiles, and fails when the back stack is serialized: \"Serializer for " +
         "subclass ... is not found in the polymorphic scope of 'NavKey'\". Add a new key where the others are " +
         "registered",
+    "0.6.x-compat" to
+        "kotlinx-datetime: the version ends in `-0.6.x-compat`, the build that still has `kotlinx.datetime.Instant` " +
+        "and `kotlinx.datetime.Clock` for libraries compiled against them. Keep the suffix when you raise the " +
+        "version: without it this project's own code can still compile, and such a library fails when it runs with a " +
+        "`ClassNotFoundException` for one of the two. In new code use `kotlin.time.Instant` and `kotlin.time.Clock`; " +
+        "`toStdlibInstant()` and `toDeprecatedInstant()` convert where a library asks for the other type",
     "androidx.datastore" to
         "DataStore: one instance for each file in the whole process. Make it once (a single in the dependency graph, " +
         "or a top-level `val`), never in a composable or in a function that is called more than once. A second " +
@@ -195,6 +201,7 @@ private val NOTE_STARTS =
         "Navigation 3:",
         "Coil:",
         "DataStore:",
+        "kotlinx-datetime:",
         "kotlinx.serialization:",
         "explicit API mode:",
         "warnings are errors",

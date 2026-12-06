@@ -583,6 +583,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_datetimeCompatVersion_saysToKeepTheSuffix() {
+        val catalog = "kotlinx-datetime = \"0.7.1-0.6.x-compat\""
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("Keep the suffix" in section.substringAfter("## What this project's build means"), section)
+    }
+
+    @Test
+    fun test_projectChecks_datetimePlainVersion_saysNothingOfTheSuffix() {
+        val catalog = "kotlinx-datetime = \"0.7.1\""
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("kotlinx-datetime:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_navigation3InAMultiplatformBuild_saysEveryKeyIsRegistered() {
         val build = "plugins { kotlin(\"multiplatform\") }"
         val catalog = "nav3-ui = { module = \"org.jetbrains.androidx.navigation3:navigation3-ui\", version.ref = \"nav3\" }"
