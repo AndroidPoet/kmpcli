@@ -152,6 +152,12 @@ private val CHECK_MARKERS = listOf(
         "after a look at `isAcknowledged`) or, for a consumable, consume it (`consumeAsync()`). Call " +
         "`queryPurchasesAsync()` when the client connects and in `onResume()`, so that a purchase finished while " +
         "the app was closed is handled too",
+    DATETIME to
+        "kotlinx-datetime on the web: a module with a `js` or `wasmJs` target has only the system time zone there " +
+        "until it adds `npm(\"@js-joda/timezone\", ...)` to that source set and declares the module in Kotlin " +
+        "(`@JsModule(\"@js-joda/timezone\") external object ...`, kept in a `val`). Code that names another zone " +
+        "(`TimeZone.of(\"Europe/Berlin\")`) compiles for every target and fails only in the browser. Look for " +
+        "`js-joda` in the project before you name a zone in code that such a target runs",
     "cafe.adriel.voyager" to
         "Voyager: on Android every `Screen` on the stack is saved in a Bundle, so each constructor parameter and " +
         "each property of a `Screen` has to be Java `Serializable`, or the screen `Parcelable`. A `Context`, a " +
@@ -218,10 +224,11 @@ private const val ADMOB =
 
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
+private const val DATETIME = "kotlinx-datetime"
 private const val COIL = "io.coil-kt.coil3"
 
 /** What is said only in a Kotlin Multiplatform build: in an Android-only one the same library asks for nothing. */
-private val MULTIPLATFORM_ONLY = setOf(KSP, NAVIGATION_3)
+private val MULTIPLATFORM_ONLY = setOf(KSP, NAVIGATION_3, DATETIME)
 
 /**
  * The Maven coordinates of the plugins whose id is not part of them. The build of the convention plugins, and a
@@ -267,6 +274,7 @@ private val NOTE_STARTS =
         "Voyager:",
         "SQLDelight foreign keys:",
         "kotlinx-datetime:",
+        "kotlinx-datetime on the web:",
         "kotlinx.serialization:",
         "explicit API mode:",
         "warnings are errors",

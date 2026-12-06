@@ -126,8 +126,8 @@ has no task to run (Room, DataStore, Paging, Hilt, SQLDelight's foreign keys, ko
 Koin, Ktor, Coil, Voyager, what a Navigation Compose route may hold, test ads for AdMob,
 acknowledging a Play Billing purchase, the compatibility version of kotlinx-datetime, the two
 compiler settings, and in a Kotlin Multiplatform build that KSP wants its processor added for
-each target and Navigation 3 wants every key registered) comes under its own heading, as what
-the build means for a change.
+each target, Navigation 3 wants every key registered and kotlinx-datetime has one time zone on
+the web) comes under its own heading, as what the build means for a change.
 
 **What CI runs.** When the repository has CI configuration (`.github/workflows`, CircleCI, GitLab
 CI, Bitrise), the rules also end with the commands it runs, as written there: Gradle (`./gradlew

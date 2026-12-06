@@ -690,6 +690,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_datetimeInMultiplatformBuild_saysWhatTheWebNeedsForTimeZones() {
+        val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
+
+        val section = projectChecks(listOf("plugins { kotlin(\"multiplatform\") }", catalog)).orEmpty()
+
+        assertTrue("@js-joda/timezone" in section.substringAfter("## What this project's build means"), section)
+    }
+
+    @Test
+    fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
+        val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("js-joda" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeCompatVersion_saysToKeepTheSuffix() {
         val catalog = "kotlinx-datetime = \"0.7.1-0.6.x-compat\""
 
