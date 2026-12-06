@@ -168,6 +168,9 @@ fun Avatar(
 - One direction: the screen sends events, the ViewModel changes its state, the screen renders it.
 - A ViewModel lives in `commonMain`, exposes one `StateFlow<UiState>`, and holds no composable,
   context, view or other platform type. `UiState` is a sealed interface (loading, content, error).
+- A composable in `commonMain` gets it with an initializer, `viewModel { MyViewModel() }`, or
+  from the project's dependency injection (`koinViewModel()`). A bare `viewModel()` makes the
+  class by reflection, which only the JVM has.
 - The screen collects it with `collectAsStateWithLifecycle()` and hands plain values to
   stateless composables.
 - Data comes through repository interfaces. A ViewModel does not know about HTTP or SQL.

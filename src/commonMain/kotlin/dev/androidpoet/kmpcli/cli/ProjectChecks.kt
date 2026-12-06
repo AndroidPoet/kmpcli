@@ -114,6 +114,11 @@ private val CHECK_MARKERS = listOf(
         "the schema the `.sq` files now describe. Where the project keeps migrations, a changed table needs a new one",
     "kotlinx-serialization" to SERIALIZATION,
     "kotlinx.serialization" to SERIALIZATION,
+    "io.coil-kt.coil3" to
+        "Coil: Coil 3 loads nothing from the network by itself. A module that shows an image from a URL needs one " +
+        "network dependency: `coil-network-ktor3`, with a Ktor engine for each target, or `coil-network-okhttp`, " +
+        "which is for Android and the JVM only. Without one the image stays empty and the request fails with " +
+        "\"Unable to create a fetcher that supports\" and the URL",
     "ktor-client" to
         "Ktor: `HttpClient()` looks for its engine when it is created. Each target needs an engine dependency in its " +
         "own source set (OkHttp on Android and the JVM, Darwin on iOS, Js on the web); a target without one compiles, " +
@@ -164,7 +169,8 @@ private fun turnsOff(line: String, marker: String): Boolean = marker == "allWarn
  * How the entries start that are no check with a task: what a library or a compiler setting of the build asks of
  * a change. Told to "run each one", an agent looks for a command that is not there.
  */
-private val NOTE_STARTS = listOf("Ktor:", "Koin:", "Room:", "KSP:", "kotlinx.serialization:", "explicit API mode:", "warnings are errors")
+private val NOTE_STARTS =
+    listOf("Ktor:", "Koin:", "Room:", "KSP:", "Coil:", "kotlinx.serialization:", "explicit API mode:", "warnings are errors")
 
 /**
  * The linters that a project with these [buildFiles] (their text) names, as a section that tells

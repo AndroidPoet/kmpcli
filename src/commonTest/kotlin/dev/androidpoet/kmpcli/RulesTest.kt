@@ -570,6 +570,25 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_coil3_saysNetworkImagesNeedTheirOwnDependency() {
+        val catalog = "coil-compose = { module = \"io.coil-kt.coil3:coil-compose\", version.ref = \"coil\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue(section.startsWith("## What this project's build means for your change"), section)
+        assertTrue("`coil-network-ktor3`" in section, section)
+    }
+
+    @Test
+    fun test_kmpRules_viewModelInCommonCode_isMadeWithAnInitializer() {
+        val rules = KMP_RULES
+
+        val named = "`viewModel { MyViewModel() }`" in rules
+
+        assertTrue(named)
+    }
+
+    @Test
     fun test_projectChecks_ktorServerOnly_saysNothingOfClientEngines() {
         val catalog = "ktor-server-core = { module = \"io.ktor:ktor-server-core\", version.ref = \"ktor\" }"
 
