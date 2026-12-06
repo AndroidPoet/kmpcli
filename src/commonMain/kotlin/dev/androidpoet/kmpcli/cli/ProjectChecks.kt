@@ -143,6 +143,8 @@ private val CHECK_MARKERS = listOf(
         "and, in a view model, to `savedStateHandle.toRoute<Route>(typeMap)`",
     "hilt-android" to HILT,
     "dagger.hilt.android" to HILT,
+    "play-services-ads\"" to ADMOB,
+    "play-services-ads:" to ADMOB,
     "cafe.adriel.voyager" to
         "Voyager: on Android every `Screen` on the stack is saved in a Bundle, so each constructor parameter and " +
         "each property of a `Screen` has to be Java `Serializable`, or the screen `Parcelable`. A `Context`, a " +
@@ -200,6 +202,13 @@ private const val HILT =
         "hosts it. A view model that `hiltViewModel()` makes needs `@HiltViewModel` and an `@Inject constructor`; " +
         "without them it also compiles, and cannot be created when the screen opens"
 
+private const val ADMOB =
+    "AdMob: a debug build shows test ads only. Clicking the app's own live ads while you test risks the account " +
+        "being flagged for invalid activity, and nothing in the build stops it. Keep the real ad unit ids out of " +
+        "the debug build: use Google's demo ad units there (they begin `ca-app-pub-3940256099942544/`), or register " +
+        "the device with `RequestConfiguration.Builder.setTestDeviceIds()`. Do not load or tap a live ad to check " +
+        "your work, and do not let a demo id or a test device id reach the release build"
+
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
 private const val COIL = "io.coil-kt.coil3"
@@ -244,6 +253,7 @@ private val NOTE_STARTS =
         "Coil:",
         "DataStore:",
         "Paging:",
+        "AdMob:",
         "Hilt:",
         "Navigation Compose:",
         "Voyager:",

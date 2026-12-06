@@ -663,6 +663,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_mobileAds_saysADebugBuildShowsTestAdsOnly() {
+        val catalog = "ads = { group = \"com.google.android.gms\", name = \"play-services-ads\", version.ref = \"ads\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("setTestDeviceIds" in section.substringAfter("## What this project's build means"), section)
+    }
+
+    @Test
+    fun test_projectChecks_adsIdentifierAlone_saysNothingOfAdMob() {
+        val catalog = "adsId = { module = \"com.google.android.gms:play-services-ads-identifier\", version.ref = \"adsId\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("AdMob:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeCompatVersion_saysToKeepTheSuffix() {
         val catalog = "kotlinx-datetime = \"0.7.1-0.6.x-compat\""
 
