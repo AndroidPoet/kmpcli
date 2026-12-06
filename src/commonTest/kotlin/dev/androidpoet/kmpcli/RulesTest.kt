@@ -751,6 +751,38 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_composeDesktopWithoutSwing_saysTheMainDispatcherIsMissing() {
+        val catalog = "coroutines = { module = \"org.jetbrains.kotlinx:kotlinx-coroutines-core\", version = \"1.10.2\" }"
+        val build = "plugins { kotlin(\"multiplatform\") }\nimplementation(compose.desktop.currentOs)"
+
+        val section = projectChecks(listOf(build, catalog)).orEmpty()
+
+        assertTrue("kotlinx-coroutines-swing" in section && "Main dispatcher is missing" in section, section)
+        assertTrue("run each one" !in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_composeDesktopWithSwing_saysNothingOfTheMainDispatcher() {
+        val catalog =
+            "coroutines = { module = \"org.jetbrains.kotlinx:kotlinx-coroutines-core\", version = \"1.10.2\" }\n" +
+                "swing = { module = \"org.jetbrains.kotlinx:kotlinx-coroutines-swing\", version = \"1.10.2\" }"
+        val build = "plugins { kotlin(\"multiplatform\") }\nimplementation(compose.desktop.currentOs)"
+
+        val section = projectChecks(listOf(build, catalog)).orEmpty()
+
+        assertTrue("Main dispatcher" !in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_coroutinesWithoutDesktop_saysNothingOfTheMainDispatcher() {
+        val catalog = "coroutines = { module = \"org.jetbrains.kotlinx:kotlinx-coroutines-core\", version = \"1.10.2\" }"
+
+        val section = projectChecks(listOf("plugins { kotlin(\"multiplatform\") }\nkotlin { jvm() }", catalog)).orEmpty()
+
+        assertTrue("Main dispatcher" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 

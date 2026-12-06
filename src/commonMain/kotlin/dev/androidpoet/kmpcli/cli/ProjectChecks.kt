@@ -161,6 +161,13 @@ private val CHECK_MARKERS = listOf(
         "Package Manager or CocoaPods. A new version in Gradle alone builds for Android and fails only when iOS " +
         "links, so change both together and build the iOS app. From 3.0.0 the library brings the iOS side itself: " +
         "moving up to it, take those two native dependencies out of the iOS project",
+    COROUTINES to
+        "Coroutines: on the desktop target nothing provides `Dispatchers.Main` until `kotlinx-coroutines-swing` is " +
+        "among the dependencies of its source set (`jvmMain` or `desktopMain`), and this build does not name it. " +
+        "Code that uses `Dispatchers.Main` or a view model's `viewModelScope` compiles for every target and works " +
+        "on Android and iOS; on desktop it throws `IllegalStateException` (\"Module with the Main dispatcher is " +
+        "missing\") when it first runs. Add `org.jetbrains.kotlinx:kotlinx-coroutines-swing` there at the version " +
+        "of kotlinx-coroutines-core, and run the desktop app",
     DATETIME to
         "kotlinx-datetime on the web: a module with a `js` or `wasmJs` target has only the system time zone there " +
         "until it adds `npm(\"@js-joda/timezone\", ...)` to that source set and declares the module in Kotlin " +
@@ -234,13 +241,14 @@ private const val ADMOB =
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
 private const val DATETIME = "kotlinx-datetime"
+private const val COROUTINES = "kotlinx-coroutines"
 private const val COIL = "io.coil-kt.coil3"
 
 /** A `js` or `wasmJs` target as a build file declares it: `js {`, `js(IR)`, `wasmJs()`. Not `nodejs {`. */
 private val WEB_TARGET = Regex("""\b(js|wasmJs)\s*[({]""")
 
 /** What is said only in a Kotlin Multiplatform build: in an Android-only one the same library asks for nothing. */
-private val MULTIPLATFORM_ONLY = setOf(KSP, NAVIGATION_3, DATETIME)
+private val MULTIPLATFORM_ONLY = setOf(KSP, NAVIGATION_3, DATETIME, COROUTINES)
 
 /**
  * The Maven coordinates of the plugins whose id is not part of them. The build of the convention plugins, and a
@@ -279,6 +287,7 @@ private val NOTE_STARTS =
         "Coil:",
         "DataStore:",
         "Paging:",
+        "Coroutines:",
         "Play Billing:",
         "RevenueCat:",
         "AdMob:",
@@ -306,6 +315,10 @@ fun projectChecks(buildFiles: List<String>): String? {
         .filter { (marker, _) -> marker != COIL || lines.none { "coil-network" in it } }
         // The web note is for a build with a web target that has not yet added the time zones.
         .filter { (marker, _) -> marker != DATETIME || (lines.any(WEB_TARGET::containsMatchIn) && lines.none { "js-joda" in it }) }
+        // The main dispatcher is missing only from a Compose desktop app that has not added the Swing one.
+        .filter { (marker, _) ->
+            marker != COROUTINES || (lines.any { "compose.desktop" in it } && lines.none { "coroutines-swing" in it })
+        }
         .filter { (marker, _) -> lines.any { line -> namesOf(marker).any { it in line } && !turnsOff(line, marker) } }
         .map { it.second }
         .distinct()
