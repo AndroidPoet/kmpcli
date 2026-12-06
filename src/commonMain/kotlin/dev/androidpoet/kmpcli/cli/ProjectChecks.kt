@@ -44,13 +44,16 @@ private const val DEPENDENCY_HEALTH =
  * answers by writing `public` everywhere publishes what should have stayed inside the module.
  */
 private const val EXPLICIT_API =
-    "explicit API mode: the compiler refuses a declaration without a visibility modifier, and a public one without " +
-        "its type written out. Make a new declaration `internal` unless another module is to use it; do not answer " +
-        "the error by writing `public`"
+    "explicit API mode: a module is in it when its own build file, or a convention plugin it applies, says " +
+        "`explicitApi()` or `-Xexplicit-api`. That may be one library module and not the whole build, so look before " +
+        "you change one. There the compiler refuses a declaration without a visibility modifier, and a public one " +
+        "without its type written out. Make a new declaration `internal` unless another module is to use it; do not " +
+        "answer the error by writing `public`"
 
 private const val WARNINGS_AS_ERRORS =
-    "warnings are errors (`allWarningsAsErrors`): a deprecated call or an unused variable you add fails the build, " +
-        "and each target compiles on its own, so compile all of them (`./gradlew assemble`). Do not turn the flag off"
+    "warnings are errors (`allWarningsAsErrors`) in each module whose build file, or a convention plugin it applies, " +
+        "sets the flag: there a deprecated call or an unused variable you add fails the build, and each target " +
+        "compiles on its own, so compile all of them (`./gradlew assemble`). Do not turn the flag off"
 
 /**
  * The annotation is in the library and the serializer comes from the compiler plugin, so a module with the first

@@ -277,6 +277,16 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_compilerSettings_sayTheyHoldPerModule() {
+        val build = listOf("kotlin { explicitApi() }", "compilerOptions { allWarningsAsErrors.set(true) }")
+
+        val section = projectChecks(build).orEmpty()
+
+        assertTrue("one library module and not the whole build" in section, section)
+        assertTrue("in each module whose build file" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_allWarningsAsErrors_saysToCompileEveryTarget() {
         val build = listOf("compilerOptions { allWarningsAsErrors.set(true) }")
 
