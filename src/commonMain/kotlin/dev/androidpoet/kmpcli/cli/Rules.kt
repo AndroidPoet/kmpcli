@@ -306,3 +306,14 @@ val BUILD_FILES = listOf(
     "build-logic/build.gradle.kts",
     "build-logic/convention/build.gradle.kts",
 )
+
+/**
+ * Where the source of the convention plugins is, relative to the root of a build. What a convention sets for every
+ * module, such as a plugin it applies or a release build it minifies, is written there and in no build file.
+ */
+val CONVENTION_SOURCES = listOf(
+    "buildSrc/src/main/kotlin",
+    "build-logic/src/main/kotlin",
+    "build-logic/convention/src/main/kotlin",
+    "build-logic/plugins/convention/src/main/kotlin",
+)

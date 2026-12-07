@@ -116,6 +116,9 @@ check "and inside one module, not those of the module next to it" '! (cd "$tmp/k
 echo 'include("tools")' >> "$tmp/kmp/settings.gradle.kts"; mkdir "$tmp/kmp/tools"
 echo 'plugins { id("com.dropbox.dependency-guard") }' > "$tmp/kmp/tools/build.gradle.kts"
 check "a module included without the colon is read too" '(cd "$tmp/kmp" && "$bin" rules) | grep -q "gradlew dependencyGuard"'
+mkdir -p "$tmp/kmp/build-logic/convention/src/main/kotlin/conventions"
+echo 'release { isMinifyEnabled = true }' > "$tmp/kmp/build-logic/convention/src/main/kotlin/conventions/Release.kt"
+check "what only the source of a convention plugin sets is read too" '(cd "$tmp/kmp" && "$bin" rules) | grep -q "^- R8:"'
 check "and outside one it has no such section" '! "$bin" rules | grep -q "This project.s checks"'
 
 "$bin" stop --all >/dev/null 2>&1

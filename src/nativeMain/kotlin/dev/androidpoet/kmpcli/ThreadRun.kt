@@ -8,6 +8,7 @@ import dev.androidpoet.kmpcli.agent.agentNamed
 import dev.androidpoet.kmpcli.agent.session
 import dev.androidpoet.kmpcli.cli.BUILD_FILES
 import dev.androidpoet.kmpcli.cli.CHECKPOINT_COMMAND
+import dev.androidpoet.kmpcli.cli.CONVENTION_SOURCES
 import dev.androidpoet.kmpcli.cli.includedModules
 import dev.androidpoet.kmpcli.cli.threadRules
 import dev.androidpoet.kmpcli.model.ApprovalDecision
@@ -398,7 +399,25 @@ internal fun buildFilesAround(directory: String): List<String> {
         .filter { it.startsWith("$directory/") }
         .take(MODULES_READ)
     return levels.flatMap { level -> BUILD_FILES.mapNotNull { file -> readText("$level/$file") } } +
+        conventionSources(root) +
         modules.flatMap { module -> MODULE_BUILD_FILES.mapNotNull { file -> readText("$module/$file") } }
+}
+
+/** How many source files of convention plugins are read, and how far below their source directory a package may be. */
+private const val CONVENTION_FILES_READ = 60
+private const val PACKAGE_DEPTH = 5
+
+private fun conventionSources(root: String): List<String> = CONVENTION_SOURCES
+    .flatMap { kotlinFilesBelow("$root/$it", PACKAGE_DEPTH) }
+    .take(CONVENTION_FILES_READ)
+    .mapNotNull(::readText)
+
+private fun kotlinFilesBelow(directory: String, depth: Int): List<String> = fileNames(directory).flatMap { name ->
+    when {
+        name.endsWith(".kt") || name.endsWith(".kts") -> listOf("$directory/$name")
+        depth > 0 && '.' !in name -> kotlinFilesBelow("$directory/$name", depth - 1)
+        else -> emptyList()
+    }
 }
 
 /** [directory] and the directories above it, up to the root of the build it is in. */

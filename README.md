@@ -59,9 +59,9 @@ For an agent that has no skills, paste the output of `kmpcli skill` into its ins
 
 kmpcli looks at the build files of the thread's directory and of the directories above it, up
 to the root of the build (the version catalog, `build.gradle.kts`, `build.gradle`, the settings
-file, and the build file of `buildSrc` or `build-logic`), and at the build file of each module
-below the thread's directory that the settings file includes. It gives the agent the rules that
-fit:
+file, and the build file of `buildSrc` or `build-logic`), at the Kotlin source of the convention
+plugins there, and at the build file of each module below the thread's directory that the
+settings file includes. It gives the agent the rules that fit:
 
 | The build uses | The thread is given |
 | --- | --- |
