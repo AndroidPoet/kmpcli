@@ -183,14 +183,10 @@ private val CHECK_MARKERS = listOf(
         "permissions, and `onDestroy()` releases the player and the session. With the type or the permission " +
         "missing the app compiles, and an app that targets Android 14 crashes when the service calls " +
         "`startForeground()`",
-    "isMinifyEnabled = true" to
-        "R8: this build minifies its release variant (`isMinifyEnabled = true`), and the debug variant is not " +
-        "minified. R8 removes code that nothing refers to and shortens the names of classes, fields and methods, " +
-        "so code reached by reflection or by name (a Gson model, a class named in a string) works in debug and " +
-        "can fail in release alone. After you add a library or such code, build and run the release variant. " +
-        "Where it fails, write a narrow rule (`-keepclassmembers` for the fields or the constructor in question) " +
-        "in the file the build's `proguardFiles` names; a rule that keeps a whole package is for finding the " +
-        "fault, not for shipping",
+    "isMinifyEnabled = true" to R8,
+    "isMinifyEnabled=true" to R8,
+    // Groovy.
+    "minifyEnabled true" to R8,
     "core-splashscreen" to
         "Splash screen: call `installSplashScreen()` in the starting activity before `super.onCreate()`; that " +
         "call is what puts the app's own theme back. The manifest gives that activity a theme whose parent is " +
@@ -320,6 +316,14 @@ private const val IN_APP_UPDATES =
         "is offered only to an account that owns the app, to a build with the application ID and signing key of " +
         "the version on Google Play, and only to a higher version code: test it with internal app sharing, and " +
         "do not read \"no update\" in a debug build as proof that the code works"
+private const val R8 =
+    "R8: this build minifies its release variant (`isMinifyEnabled = true`), and the debug variant is not " +
+        "minified. R8 removes code that nothing refers to and shortens the names of classes, fields and methods, " +
+        "so code reached by reflection or by name (a Gson model, a class named in a string) works in debug and " +
+        "can fail in release alone. After you add a library or such code, build and run the release variant. " +
+        "Where it fails, write a narrow rule (`-keepclassmembers` for the fields or the constructor in question) " +
+        "in the file the build's `proguardFiles` names; a rule that keeps a whole package is for finding the " +
+        "fault, not for shipping"
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
 private const val DATETIME = "kotlinx-datetime"

@@ -970,6 +970,15 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_minifiedReleaseInGroovy_saysItToo() {
+        val module = "plugins { id 'com.android.application' }\nandroid { buildTypes { release {\nminifyEnabled true\n} } }"
+
+        val section = projectChecks(listOf(module)).orEmpty()
+
+        assertTrue("R8:" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_releaseNotMinified_saysNothingOfR8() {
         val module = "plugins { id(\"com.android.application\") }\nandroid { buildTypes { release {\nisMinifyEnabled = false\n} } }"
 

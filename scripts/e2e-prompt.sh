@@ -113,6 +113,9 @@ echo 'include(":shared", ":server")' >> "$tmp/kmp/settings.gradle.kts"; mkdir "$
 echo 'plugins { id("app.cash.licensee") }' > "$tmp/kmp/server/build.gradle.kts"
 check "at the root it has the checks that only a module's build file names" '(cd "$tmp/kmp" && "$bin" rules) | grep -q "gradlew licensee"'
 check "and inside one module, not those of the module next to it" '! (cd "$tmp/kmp/shared" && "$bin" rules) | grep -q "gradlew licensee"'
+echo 'include("tools")' >> "$tmp/kmp/settings.gradle.kts"; mkdir "$tmp/kmp/tools"
+echo 'plugins { id("com.dropbox.dependency-guard") }' > "$tmp/kmp/tools/build.gradle.kts"
+check "a module included without the colon is read too" '(cd "$tmp/kmp" && "$bin" rules) | grep -q "gradlew dependencyGuard"'
 check "and outside one it has no such section" '! "$bin" rules | grep -q "This project.s checks"'
 
 "$bin" stop --all >/dev/null 2>&1
