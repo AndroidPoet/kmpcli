@@ -148,6 +148,8 @@ private val CHECK_MARKERS = listOf(
     "dagger.hilt.android" to HILT,
     "play-services-ads\"" to ADMOB,
     "play-services-ads:" to ADMOB,
+    "material-icons-extended" to MATERIAL_ICONS,
+    "materialIconsExtended" to MATERIAL_ICONS,
     "user-messaging-platform" to
         "Consent (UMP): call `requestConsentInfoUpdate()` at every app launch, and request an ad only where " +
         "`canRequestAds()` is true. It is false until that call has been made, and a consent value the app kept " +
@@ -246,6 +248,13 @@ private const val ADMOB =
         "the device with `RequestConfiguration.Builder.setTestDeviceIds()`. Do not load or tap a live ad to check " +
         "your work, and do not let a demo id or a test device id reach the release build"
 
+private const val MATERIAL_ICONS =
+    "Material icons: `material-icons-extended` holds the full icon set, is very large, and gets no more updates. " +
+        "On Android only R8 takes out the icons the app does not use (`isMinifyEnabled = true` in the release " +
+        "build); without it every icon ships, which compiles and runs and shows only in the size of the app. Use " +
+        "the icons the library has. For one it lacks, no newer version will have it: add the icon as a vector " +
+        "drawable (a Material Symbols XML from Google Fonts, in `composeResources/drawable` or `res/drawable`) " +
+        "and leave the dependency as it is"
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
 private const val DATETIME = "kotlinx-datetime"
@@ -296,6 +305,7 @@ private val NOTE_STARTS =
         "DataStore:",
         "Paging:",
         "Coroutines:",
+        "Material icons:",
         "Consent (UMP):",
         "Play Billing:",
         "RevenueCat:",

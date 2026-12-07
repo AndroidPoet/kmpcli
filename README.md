@@ -126,7 +126,8 @@ in a build with product flavors, and that a module on `com.android.kotlin.multip
 a `lint` task only when it also applies `com.android.lint`. kmpcli does not run them itself. What
 has no task to run (Room, DataStore, Paging, Hilt, SQLDelight's foreign keys, kotlinx.serialization,
 Koin, Ktor, Coil, Voyager, what a Navigation Compose route may hold, test ads for AdMob, asking
-for consent before an ad with the User Messaging Platform, acknowledging a Play Billing purchase,
+for consent before an ad with the User Messaging Platform, the size of material-icons-extended
+and that it gets no more updates, acknowledging a Play Billing purchase,
 the iOS framework that RevenueCat's purchases-kmp needs before 3.0.0, the compatibility version
 of kotlinx-datetime, the two compiler settings, and in
 a Kotlin Multiplatform build that KSP wants its processor added for each target, Navigation 3

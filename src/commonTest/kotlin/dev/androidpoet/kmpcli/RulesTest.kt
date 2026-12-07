@@ -802,6 +802,34 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_materialIconsExtended_saysItIsLargeAndGetsNoUpdates() {
+        val catalog = "icons = { module = \"androidx.compose.material:material-icons-extended\", version = \"1.7.8\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("Material icons:" in section && "isMinifyEnabled = true" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_materialIconsExtendedByCatalogAndAccessor_saysItOnce() {
+        val catalog = "icons = { module = \"org.jetbrains.compose.material:material-icons-extended\", version = \"1.7.3\" }"
+        val module = "kotlin { sourceSets { commonMain.dependencies { implementation(compose.materialIconsExtended) } } }"
+
+        val section = projectChecks(listOf(module, catalog)).orEmpty()
+
+        assertEquals(1, section.split("Material icons:").size - 1, section)
+    }
+
+    @Test
+    fun test_projectChecks_materialIconsCoreOnly_saysNothingOfTheIconSet() {
+        val catalog = "icons = { module = \"org.jetbrains.compose.material:material-icons-core\", version = \"1.7.3\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("Material icons:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 
