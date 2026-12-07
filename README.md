@@ -130,6 +130,7 @@ for consent before an ad with the User Messaging Platform, the size of material-
 and that it gets no more updates, where the call and the theme of core-splashscreen go,
 that generating a Baseline Profile needs a device,
 the notification permission of Android 13 for Firebase Messaging and KMPNotifier,
+LeakCanary in debug builds only, completing and testing a Play in-app update,
 acknowledging a Play Billing purchase,
 the iOS framework that RevenueCat's purchases-kmp needs before 3.0.0, the compatibility version
 of kotlinx-datetime, the two compiler settings, and in

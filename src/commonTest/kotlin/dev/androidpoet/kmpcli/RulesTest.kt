@@ -893,6 +893,42 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_leakCanary_saysToKeepItInDebugBuilds() {
+        val catalog = "leakcanary = { module = \"com.squareup.leakcanary:leakcanary-android\", version = \"2.14\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("LeakCanary:" in section && "`debugImplementation`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_playAppUpdate_saysToCompleteAFlexibleUpdate() {
+        val catalog = "update = { module = \"com.google.android.play:app-update-ktx\", version = \"2.1.0\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("In-app updates:" in section && "`completeUpdate()`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_playAppUpdateByGroupAndName_saysItToo() {
+        val catalog = "update = { group = \"com.google.android.play\", name = \"app-update-ktx\", version = \"2.1.0\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("In-app updates:" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_playReviewOnly_saysNothingOfUpdatesOrLeaks() {
+        val catalog = "review = { module = \"com.google.android.play:review-ktx\", version = \"2.0.2\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("In-app updates:" !in section && "LeakCanary:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 

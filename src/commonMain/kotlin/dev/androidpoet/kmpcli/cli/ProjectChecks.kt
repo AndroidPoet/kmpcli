@@ -160,6 +160,13 @@ private val CHECK_MARKERS = listOf(
         "for release builds only, so a debug build shows nothing of it",
     "firebase-messaging" to NOTIFICATIONS,
     "kmpnotifier" to NOTIFICATIONS,
+    "leakcanary-android" to
+        "LeakCanary: keep `leakcanary-android` on `debugImplementation` and write no code for it. It crashes " +
+        "during initialization in an APK that is not debuggable, so `implementation`, or a source set every " +
+        "build type shares, compiles and runs in debug and stops the release app at launch",
+    // The name alone, because a catalog may give the group and the name apart.
+    "\"app-update" to IN_APP_UPDATES,
+    ":app-update" to IN_APP_UPDATES,
     "core-splashscreen" to
         "Splash screen: call `installSplashScreen()` in the starting activity before `super.onCreate()`; that " +
         "call is what puts the app's own theme back. The manifest gives that activity a theme whose parent is " +
@@ -282,6 +289,13 @@ private const val NOTIFICATIONS =
         "posted without an error and nothing is shown, and a device where it was granted before will not show " +
         "you that. Ask at a moment that explains the notification (the user has just turned a reminder on), " +
         "not at first launch"
+private const val IN_APP_UPDATES =
+    "In-app updates: Google Play does not restart the app after a flexible update. When the install status " +
+        "is `DOWNLOADED`, offer the restart and call `completeUpdate()`; check for that status, and for an " +
+        "immediate update left in `DEVELOPER_TRIGGERED_UPDATE_IN_PROGRESS`, in `onResume()` as well. An update " +
+        "is offered only to an account that owns the app, to a build with the application ID and signing key of " +
+        "the version on Google Play, and only to a higher version code: test it with internal app sharing, and " +
+        "do not read \"no update\" in a debug build as proof that the code works"
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
 private const val DATETIME = "kotlinx-datetime"
@@ -335,6 +349,8 @@ private val NOTE_STARTS =
         "Material icons:",
         "Baseline profile:",
         "Notifications:",
+        "LeakCanary:",
+        "In-app updates:",
         "Splash screen:",
         "Consent (UMP):",
         "Play Billing:",
