@@ -132,6 +132,7 @@ that generating a Baseline Profile needs a device,
 the notification permission of Android 13 for Firebase Messaging and KMPNotifier,
 LeakCanary in debug builds only, completing and testing a Play in-app update,
 the biometric prompt options that fail only when the app runs,
+releasing a Media3 player and what its background service declares,
 acknowledging a Play Billing purchase,
 the iOS framework that RevenueCat's purchases-kmp needs before 3.0.0, the compatibility version
 of kotlinx-datetime, the two compiler settings, and in

@@ -174,6 +174,15 @@ private val CHECK_MARKERS = listOf(
         "DEVICE_CREDENTIAL`, are not supported on Android 10 (API 29) and lower, so a prompt that works on a new " +
         "emulator can fail on an older phone. Before you show the prompt, give `BiometricManager.canAuthenticate()` " +
         "the same authenticators, and handle `BIOMETRIC_ERROR_NONE_ENROLLED`",
+    "androidx.media3" to
+        "Media3: call `release()` on a player that is no longer needed, or it keeps decoders other apps need, and " +
+        "use a player from one thread, the main thread in nearly every case. For playback that goes on in the " +
+        "background, the `MediaSessionService` is declared in the manifest with " +
+        "`android:foregroundServiceType=\"mediaPlayback\"` and the `androidx.media3.session.MediaSessionService` " +
+        "intent filter, the app declares the `FOREGROUND_SERVICE` and `FOREGROUND_SERVICE_MEDIA_PLAYBACK` " +
+        "permissions, and `onDestroy()` releases the player and the session. With the type or the permission " +
+        "missing the app compiles, and an app that targets Android 14 crashes when the service calls " +
+        "`startForeground()`",
     "core-splashscreen" to
         "Splash screen: call `installSplashScreen()` in the starting activity before `super.onCreate()`; that " +
         "call is what puts the app's own theme back. The manifest gives that activity a theme whose parent is " +
@@ -359,6 +368,7 @@ private val NOTE_STARTS =
         "LeakCanary:",
         "In-app updates:",
         "Biometric:",
+        "Media3:",
         "Splash screen:",
         "Consent (UMP):",
         "Play Billing:",

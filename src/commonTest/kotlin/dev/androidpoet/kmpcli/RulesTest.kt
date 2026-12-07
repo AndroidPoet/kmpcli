@@ -945,6 +945,22 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_media3_saysToReleaseThePlayerAndDeclareTheServiceType() {
+        val catalog = "exoplayer = { module = \"androidx.media3:media3-exoplayer\", version = \"1.8.0\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("Media3:" in section && "FOREGROUND_SERVICE_MEDIA_PLAYBACK" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_withoutMedia3_saysNothingOfThePlayer() {
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }")).orEmpty()
+
+        assertTrue("Media3:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 
