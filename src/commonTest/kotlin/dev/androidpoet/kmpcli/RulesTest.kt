@@ -902,6 +902,63 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_kermit_saysToLogWithIt() {
+        val catalog = "kermit = { module = \"co.touchlab:kermit\", version.ref = \"kermit\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("Logging: this build has Kermit" in section && "`println`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_kermitByGroupAndNameWithItsKoinModule_saysItOnce() {
+        val catalog = """
+            kermit-log = {group="co.touchlab", name = "kermit", version.ref = "kermit-version"}
+            kermit-koin = { module = "co.touchlab:kermit-koin", version.ref = "kermit-version" }
+        """.trimIndent()
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertEquals(1, section.split("Logging:").size - 1, section)
+    }
+
+    @Test
+    fun test_projectChecks_napier_saysNothingIsLoggedWithoutABase() {
+        val catalog = "napier = { module = \"io.github.aakira:napier\", version.ref = \"napier\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("this build has Napier" in section && "`Napier.base(DebugAntilog())`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_timber_saysToKeepTheTreeAndItIsAndroidOnly() {
+        val catalog = "timber = { group = \"com.jakewharton.timber\", name = \"timber\", version.ref = \"timber\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("this build has Timber" in section && "`androidMain`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_immutableCollections_saysWhereToConvert() {
+        val catalog = "immutable = { module = \"org.jetbrains.kotlinx:kotlinx-collections-immutable\", version = \"0.4.0\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("Immutable collections:" in section && "`toImmutableList()`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_kermitVersionOnly_saysNothingOfLogging() {
+        val catalog = "kermit = \"2.0.8\""
+
+        val section = projectChecks(listOf(catalog))
+
+        assertNull(section)
+    }
+
+    @Test
     fun test_projectChecks_playAppUpdate_saysToCompleteAFlexibleUpdate() {
         val catalog = "update = { module = \"com.google.android.play:app-update-ktx\", version = \"2.1.0\" }"
 

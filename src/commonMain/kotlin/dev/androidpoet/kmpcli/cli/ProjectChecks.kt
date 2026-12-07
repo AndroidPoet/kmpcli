@@ -246,6 +246,22 @@ private val CHECK_MARKERS = listOf(
         "version: without it this project's own code can still compile, and such a library fails when it runs with a " +
         "`ClassNotFoundException` for one of the two. In new code use `kotlin.time.Instant` and `kotlin.time.Clock`; " +
         "`toStdlibInstant()` and `toDeprecatedInstant()` convert where a library asks for the other type",
+    "co.touchlab:kermit" to KERMIT,
+    "\"kermit\"" to KERMIT,
+    "io.github.aakira:napier" to NAPIER,
+    "\"napier\"" to NAPIER,
+    "com.jakewharton.timber" to
+        "Logging: this build has Timber. Log with it (`Timber.d(\"…\")`, `Timber.e(throwable, \"…\")`), not with " +
+        "`println` or `android.util.Log`. Nothing is logged until a tree is planted, so keep the " +
+        "`Timber.plant(Timber.DebugTree())` of the `Application` class. Timber is an Android library: in a " +
+        "multiplatform module it can be called from `androidMain` only",
+    "kotlinx-collections-immutable" to
+        "Immutable collections: this build has kotlinx-collections-immutable. Type a collection in UI state or in " +
+        "the parameters of a composable as `ImmutableList`, `ImmutableSet` or `ImmutableMap`, and convert where the " +
+        "state is made (`toImmutableList()`; `persistentListOf()` for a literal). The Compose compiler takes these " +
+        "as stable and a plain `List`, `Set` or `Map` as unstable. Do not hand one of them to a composable beside " +
+        "the other for the same state, and do not convert inside a composable: that makes a new list at each " +
+        "recomposition",
     "androidx.datastore" to
         "DataStore: one instance for each file in the whole process. Make it once (a single in the dependency graph, " +
         "or a top-level `val`), never in a composable or in a function that is called more than once. A second " +
@@ -287,6 +303,15 @@ private const val HILT =
         "hosts it. A view model that `hiltViewModel()` makes needs `@HiltViewModel` and an `@Inject constructor`; " +
         "without them it also compiles, and cannot be created when the screen opens"
 
+private const val KERMIT =
+    "Logging: this build has Kermit. Log with it (`Logger.d { \"…\" }`, `Logger.e(throwable) { \"…\" }`; " +
+        "`Logger.withTag(\"Tag\")` gives a logger with a tag), not with `println` or `android.util.Log`: Kermit " +
+        "works in `commonMain`, writes to the log of the target the code runs on, and does not build the message " +
+        "of a severity that is turned off"
+private const val NAPIER =
+    "Logging: this build has Napier. Log with it (`Napier.d(\"…\")`, `Napier.e(\"…\", throwable)`), not with " +
+        "`println` or `android.util.Log`: Napier works in `commonMain`. Nothing is logged until " +
+        "`Napier.base(DebugAntilog())` has run, so keep that call where each target starts"
 private const val ADMOB =
     "AdMob: a debug build shows test ads only. Clicking the app's own live ads while you test risks the account " +
         "being flagged for invalid activity, and nothing in the build stops it. Keep the real ad unit ids out of " +
@@ -372,6 +397,8 @@ private val NOTE_STARTS =
         "Navigation 3:",
         "Coil:",
         "DataStore:",
+        "Logging:",
+        "Immutable collections:",
         "Paging:",
         "Coroutines:",
         "Material icons:",
