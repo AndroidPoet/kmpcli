@@ -830,6 +830,22 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_coreSplashscreen_saysWhereTheCallAndTheThemeGo() {
+        val catalog = "splash = { module = \"androidx.core:core-splashscreen\", version = \"1.0.1\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("Splash screen:" in section && "before `super.onCreate()`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_withoutCoreSplashscreen_saysNothingOfTheSplashScreen() {
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }")).orEmpty()
+
+        assertTrue("Splash screen:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 

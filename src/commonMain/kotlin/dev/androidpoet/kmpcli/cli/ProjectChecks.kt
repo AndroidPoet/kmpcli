@@ -150,6 +150,15 @@ private val CHECK_MARKERS = listOf(
     "play-services-ads:" to ADMOB,
     "material-icons-extended" to MATERIAL_ICONS,
     "materialIconsExtended" to MATERIAL_ICONS,
+    "core-splashscreen" to
+        "Splash screen: call `installSplashScreen()` in the starting activity before `super.onCreate()`; that " +
+        "call is what puts the app's own theme back. The manifest gives that activity a theme whose parent is " +
+        "`Theme.SplashScreen`, and the theme must set `postSplashScreenTheme` and " +
+        "`windowSplashScreenAnimatedIcon`. The icon is a vector drawable that is cut to a circle: 288x288 dp " +
+        "with the picture inside a circle of 192 dp, or 240x240 dp inside 160 dp when it has an icon " +
+        "background. A larger picture compiles and is shown with its edges cut off. " +
+        "`setKeepOnScreenCondition` is evaluated before each frame is drawn: read a value there, and do no " +
+        "work in it",
     "user-messaging-platform" to
         "Consent (UMP): call `requestConsentInfoUpdate()` at every app launch, and request an ad only where " +
         "`canRequestAds()` is true. It is false until that call has been made, and a consent value the app kept " +
@@ -254,7 +263,8 @@ private const val MATERIAL_ICONS =
         "build); without it every icon ships, which compiles and runs and shows only in the size of the app. Use " +
         "the icons the library has. For one it lacks, no newer version will have it: add the icon as a vector " +
         "drawable (a Material Symbols XML from Google Fonts, in `composeResources/drawable` or `res/drawable`) " +
-        "and leave the dependency as it is"
+        "and leave the dependency as it is. In `composeResources` the XML may not refer to an Android resource, " +
+        "so take out a `?attr/` or `@color/` value"
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
 private const val DATETIME = "kotlinx-datetime"
@@ -306,6 +316,7 @@ private val NOTE_STARTS =
         "Paging:",
         "Coroutines:",
         "Material icons:",
+        "Splash screen:",
         "Consent (UMP):",
         "Play Billing:",
         "RevenueCat:",
