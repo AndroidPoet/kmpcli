@@ -929,6 +929,22 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_biometricByGroupAndName_saysWhichPromptOptionsFailWhenTheAppRuns() {
+        val catalog = "biometric = { group = \"androidx.biometric\", name = \"biometric\", version = \"1.1.0\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("Biometric:" in section && "`setNegativeButtonText()`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_withoutBiometric_saysNothingOfThePrompt() {
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }")).orEmpty()
+
+        assertTrue("Biometric:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 

@@ -167,6 +167,13 @@ private val CHECK_MARKERS = listOf(
     // The name alone, because a catalog may give the group and the name apart.
     "\"app-update" to IN_APP_UPDATES,
     ":app-update" to IN_APP_UPDATES,
+    "androidx.biometric" to
+        "Biometric: `PromptInfo.Builder.build()` throws `IllegalArgumentException` when the app runs, not when it " +
+        "compiles. Without `DEVICE_CREDENTIAL` among the allowed authenticators `setNegativeButtonText()` is " +
+        "required; with it, that call is an error. `DEVICE_CREDENTIAL` alone, and `BIOMETRIC_STRONG or " +
+        "DEVICE_CREDENTIAL`, are not supported on Android 10 (API 29) and lower, so a prompt that works on a new " +
+        "emulator can fail on an older phone. Before you show the prompt, give `BiometricManager.canAuthenticate()` " +
+        "the same authenticators, and handle `BIOMETRIC_ERROR_NONE_ENROLLED`",
     "core-splashscreen" to
         "Splash screen: call `installSplashScreen()` in the starting activity before `super.onCreate()`; that " +
         "call is what puts the app's own theme back. The manifest gives that activity a theme whose parent is " +
@@ -351,6 +358,7 @@ private val NOTE_STARTS =
         "Notifications:",
         "LeakCanary:",
         "In-app updates:",
+        "Biometric:",
         "Splash screen:",
         "Consent (UMP):",
         "Play Billing:",
