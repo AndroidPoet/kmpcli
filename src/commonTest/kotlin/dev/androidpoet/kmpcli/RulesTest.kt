@@ -961,6 +961,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_minifiedRelease_saysToRunTheReleaseVariant() {
+        val module = "plugins { id(\"com.android.application\") }\nandroid { buildTypes { release {\nisMinifyEnabled = true\n} } }"
+
+        val section = projectChecks(listOf(module)).orEmpty()
+
+        assertTrue("R8:" in section && "build and run the release variant" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_releaseNotMinified_saysNothingOfR8() {
+        val module = "plugins { id(\"com.android.application\") }\nandroid { buildTypes { release {\nisMinifyEnabled = false\n} } }"
+
+        val section = projectChecks(listOf(module)).orEmpty()
+
+        assertTrue("R8:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 
