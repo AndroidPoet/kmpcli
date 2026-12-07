@@ -148,6 +148,14 @@ private val CHECK_MARKERS = listOf(
     "dagger.hilt.android" to HILT,
     "play-services-ads\"" to ADMOB,
     "play-services-ads:" to ADMOB,
+    "user-messaging-platform" to
+        "Consent (UMP): call `requestConsentInfoUpdate()` at every app launch, and request an ad only where " +
+        "`canRequestAds()` is true. It is false until that call has been made, and a consent value the app kept " +
+        "itself may be out of date. An ad requested without the check compiles and shows on your own device; what " +
+        "is missing is the consent of the users who must be asked. Where `privacyOptionsRequirementStatus` is " +
+        "`REQUIRED`, keep a visible control that calls `showPrivacyOptionsForm()`, and hide it otherwise. To see " +
+        "the form, set `DEBUG_GEOGRAPHY_EEA` in a debug build (debug settings work on test devices only); " +
+        "`reset()` and the test device ids stay out of the release build",
     "com.android.billingclient" to
         "Play Billing: a purchase that is not acknowledged within three days is refunded by Google Play and what " +
         "it bought is taken away; code that forgets it compiles and passes a test purchase. Where a purchase is " +
@@ -288,6 +296,7 @@ private val NOTE_STARTS =
         "DataStore:",
         "Paging:",
         "Coroutines:",
+        "Consent (UMP):",
         "Play Billing:",
         "RevenueCat:",
         "AdMob:",

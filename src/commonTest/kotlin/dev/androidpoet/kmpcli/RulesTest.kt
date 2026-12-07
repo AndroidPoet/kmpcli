@@ -783,6 +783,25 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_userMessagingPlatform_saysToAskBeforeAnAdIsRequested() {
+        val catalog = "ump = { module = \"com.google.android.ump:user-messaging-platform\", version = \"4.0.0\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("canRequestAds()" in section && "at every app launch" in section, section)
+        assertTrue("run each one" !in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_adsWithoutUserMessagingPlatform_saysNothingOfConsent() {
+        val catalog = "ads = { module = \"com.google.android.gms:play-services-ads\", version = \"24.0.0\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("canRequestAds()" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 
