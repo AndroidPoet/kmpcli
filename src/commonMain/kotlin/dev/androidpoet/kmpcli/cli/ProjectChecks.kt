@@ -262,6 +262,16 @@ private val CHECK_MARKERS = listOf(
         "as stable and a plain `List`, `Set` or `Map` as unstable. Do not hand one of them to a composable beside " +
         "the other for the same state, and do not convert inside a composable: that makes a new list at each " +
         "recomposition",
+    "app.cash.turbine" to
+        "Turbine: test a `Flow` with `flow.test { … }` and take each value with `awaitItem()`. An event the block " +
+        "leaves unread fails the test, so end with `awaitComplete()` where the flow ends, or with " +
+        "`cancelAndIgnoreRemainingEvents()` where it does not. A `StateFlow` never completes, gives its current " +
+        "value as the first item, and drops a value equal to the one before: do not wait for an item per assignment",
+    "io.mockk" to
+        "MockK: it runs on the JVM and on Android only. A test that uses it belongs in a JVM or Android test source " +
+        "set; in `commonTest` it stops the tests of the other targets from compiling, so write a fake by hand " +
+        "there. Stub and verify a `suspend` function with `coEvery` and `coVerify`, and a call that is not " +
+        "stubbed throws unless the mock is made with `relaxed = true`",
     "androidx.datastore" to
         "DataStore: one instance for each file in the whole process. Make it once (a single in the dependency graph, " +
         "or a top-level `val`), never in a composable or in a function that is called more than once. A second " +
@@ -397,6 +407,8 @@ private val NOTE_STARTS =
         "Navigation 3:",
         "Coil:",
         "DataStore:",
+        "Turbine:",
+        "MockK:",
         "Logging:",
         "Immutable collections:",
         "Paging:",

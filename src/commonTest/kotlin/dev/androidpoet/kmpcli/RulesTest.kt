@@ -959,6 +959,24 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_turbineByGroupAndName_saysUnreadEventsFailTheTest() {
+        val catalog = "turbine = { group = \"app.cash.turbine\", name = \"turbine\", version.ref = \"turbine\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("Turbine:" in section && "`cancelAndIgnoreRemainingEvents()`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_mockk_saysItIsNotForCommonTest() {
+        val catalog = "mockk = { module = \"io.mockk:mockk\", version.ref = \"mockk\" }"
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertTrue("MockK:" in section && "`commonTest`" in section && "`coEvery`" in section, section)
+    }
+
+    @Test
     fun test_projectChecks_playAppUpdate_saysToCompleteAFlexibleUpdate() {
         val catalog = "update = { module = \"com.google.android.play:app-update-ktx\", version = \"2.1.0\" }"
 
