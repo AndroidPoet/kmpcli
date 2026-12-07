@@ -272,6 +272,8 @@ private val CHECK_MARKERS = listOf(
         "set; in `commonTest` it stops the tests of the other targets from compiling, so write a fake by hand " +
         "there. Stub and verify a `suspend` function with `coEvery` and `coVerify`, and a call that is not " +
         "stubbed throws unless the mock is made with `relaxed = true`",
+    "firebase-crashlytics" to CRASHLYTICS,
+    "firebase.crashlytics" to CRASHLYTICS,
     "androidx.datastore" to
         "DataStore: one instance for each file in the whole process. Make it once (a single in the dependency graph, " +
         "or a top-level `val`), never in a composable or in a function that is called more than once. A second " +
@@ -322,6 +324,11 @@ private const val NAPIER =
     "Logging: this build has Napier. Log with it (`Napier.d(\"…\")`, `Napier.e(\"…\", throwable)`), not with " +
         "`println` or `android.util.Log`: Napier works in `commonMain`. Nothing is logged until " +
         "`Napier.base(DebugAntilog())` has run, so keep that call where each target starts"
+private const val CRASHLYTICS =
+    "Crashlytics: an exception the code catches is not reported. Where a caught one should be seen, pass it to " +
+        "`recordException()` instead of only logging it. Put nothing that identifies a user (name, e-mail, token) " +
+        "in `log()` or in a custom key. The Crashlytics Gradle plugin uploads the R8 mapping file of a minified " +
+        "build: keep the plugin on the app module, or the stack traces of the release build arrive obfuscated"
 private const val ADMOB =
     "AdMob: a debug build shows test ads only. Clicking the app's own live ads while you test risks the account " +
         "being flagged for invalid activity, and nothing in the build stops it. Keep the real ad unit ids out of " +
@@ -407,6 +414,7 @@ private val NOTE_STARTS =
         "Navigation 3:",
         "Coil:",
         "DataStore:",
+        "Crashlytics:",
         "Turbine:",
         "MockK:",
         "Logging:",

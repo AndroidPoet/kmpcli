@@ -977,6 +977,28 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_crashlyticsByLibraryAndPlugin_saysItOnce() {
+        val catalog = """
+            crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
+            crashlytics-plugin = { id = "com.google.firebase.crashlytics", version = "3.0.2" }
+        """.trimIndent()
+
+        val section = projectChecks(listOf(catalog)).orEmpty()
+
+        assertEquals(1, section.split("Crashlytics:").size - 1, section)
+        assertTrue("`recordException()`" in section && "mapping file" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_firebaseAnalyticsOnly_saysNothingOfCrashlytics() {
+        val catalog = "analytics = { module = \"com.google.firebase:firebase-analytics\" }"
+
+        val section = projectChecks(listOf(catalog))
+
+        assertNull(section)
+    }
+
+    @Test
     fun test_projectChecks_playAppUpdate_saysToCompleteAFlexibleUpdate() {
         val catalog = "update = { module = \"com.google.android.play:app-update-ktx\", version = \"2.1.0\" }"
 
