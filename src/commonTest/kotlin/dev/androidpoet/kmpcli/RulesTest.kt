@@ -864,6 +864,35 @@ class RulesTest {
     }
 
     @Test
+    fun test_projectChecks_firebaseMessaging_saysToRequestTheNotificationPermission() {
+        val catalog = "messaging = { module = \"com.google.firebase:firebase-messaging\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("Notifications:" in section && "`POST_NOTIFICATIONS`" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_messagingAndKmpNotifier_saysItOnce() {
+        val catalog =
+            "messaging = { module = \"com.google.firebase:firebase-messaging\" }\n" +
+                "notifier = { module = \"io.github.mirzemehdi:kmpnotifier\", version = \"1.6.0\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertEquals(1, section.split("Notifications:").size - 1, section)
+    }
+
+    @Test
+    fun test_projectChecks_firebaseAnalyticsOnly_saysNothingOfNotifications() {
+        val catalog = "analytics = { module = \"com.google.firebase:firebase-analytics\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("Notifications:" !in section, section)
+    }
+
+    @Test
     fun test_projectChecks_datetimeInAndroidOnlyBuild_saysNothingOfTheWeb() {
         val catalog = "kotlinx-datetime = { module = \"org.jetbrains.kotlinx:kotlinx-datetime\", version.ref = \"datetime\" }"
 

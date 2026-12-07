@@ -158,6 +158,8 @@ private val CHECK_MARKERS = listOf(
         "`automaticGenerationDuringBuild = true`, every `assembleRelease` starts those tests as well; with no " +
         "device, pass `-Pandroid.baselineProfile.automaticGenerationDuringBuild=false`. The profile is installed " +
         "for release builds only, so a debug build shows nothing of it",
+    "firebase-messaging" to NOTIFICATIONS,
+    "kmpnotifier" to NOTIFICATIONS,
     "core-splashscreen" to
         "Splash screen: call `installSplashScreen()` in the starting activity before `super.onCreate()`; that " +
         "call is what puts the app's own theme back. The manifest gives that activity a theme whose parent is " +
@@ -273,6 +275,13 @@ private const val MATERIAL_ICONS =
         "drawable (a Material Symbols XML from Google Fonts, in `composeResources/drawable` or `res/drawable`) " +
         "and leave the dependency as it is. In `composeResources` the XML may not refer to an Android resource, " +
         "so take out a `?attr/` or `@color/` value"
+private const val NOTIFICATIONS =
+    "Notifications: on Android 13 and later the notifications of a newly installed app are off until the user " +
+        "grants `POST_NOTIFICATIONS`, a runtime permission. Declare it in the manifest (Firebase Messaging 23.0.6 " +
+        "and later declares it for you) and request it from the app. Until it is granted a notification is " +
+        "posted without an error and nothing is shown, and a device where it was granted before will not show " +
+        "you that. Ask at a moment that explains the notification (the user has just turned a reminder on), " +
+        "not at first launch"
 private const val KSP = "com.google.devtools.ksp"
 private const val NAVIGATION_3 = "navigation3"
 private const val DATETIME = "kotlinx-datetime"
@@ -325,6 +334,7 @@ private val NOTE_STARTS =
         "Coroutines:",
         "Material icons:",
         "Baseline profile:",
+        "Notifications:",
         "Splash screen:",
         "Consent (UMP):",
         "Play Billing:",
