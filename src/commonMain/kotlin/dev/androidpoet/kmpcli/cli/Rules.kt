@@ -235,13 +235,21 @@ private val KMP_MARKERS = listOf("org.jetbrains.kotlin.multiplatform", "kotlin(\
 
 private val MODULE_PATH = Regex("""["'](:[A-Za-z0-9_.:-]+)["']""")
 
+// On the line of an `include` itself the colon may be left out: `include("app")`.
+private val INCLUDED_NAME = Regex("""["']([A-Za-z0-9_.:-]+)["']""")
+private val INCLUDE_LINE = Regex("""^include\s*[( "']""")
+
 /**
  * The directories, relative to the root of the build, of the modules that a settings file with this [text]
  * includes. A quoted string that starts with `:` is a module's path there, whether `include` spans one line or
- * many. A module whose directory the settings file moves elsewhere is looked for where its path says, and not found.
+ * many; on the line of the `include` a name without the colon is one too. A module whose directory the settings
+ * file moves elsewhere is looked for where its path says, and not found.
  */
 fun includedModules(text: String): List<String> = liveLines(text)
-    .flatMap { line -> MODULE_PATH.findAll(line).map { it.groupValues[1].trim(':').replace(':', '/') } }
+    .flatMap { line ->
+        val quoted = if (INCLUDE_LINE.containsMatchIn(line)) INCLUDED_NAME else MODULE_PATH
+        quoted.findAll(line).map { it.groupValues[1].trim(':').replace(':', '/') }
+    }
     .filter(String::isNotEmpty)
     .distinct()
 

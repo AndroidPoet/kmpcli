@@ -988,6 +988,15 @@ class RulesTest {
     }
 
     @Test
+    fun test_includedModules_includeWithoutTheColon_givesThatModuleToo() {
+        val settings = "includeBuild(\"build-logic\")\ninclude(\"app\")\ninclude 'core:data', ':feature'"
+
+        val modules = includedModules(settings)
+
+        assertEquals(listOf("app", "core/data", "feature"), modules)
+    }
+
+    @Test
     fun test_includedModules_kotlinAndGroovyIncludes_givesEachModulesDirectory() {
         val settings =
             """
