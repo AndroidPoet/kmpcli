@@ -150,6 +150,14 @@ private val CHECK_MARKERS = listOf(
     "play-services-ads:" to ADMOB,
     "material-icons-extended" to MATERIAL_ICONS,
     "materialIconsExtended" to MATERIAL_ICONS,
+    "androidx.baselineprofile" to
+        "Baseline profile: `baseline-prof.txt` under `src/<variant>/generated/baselineProfiles` is written by " +
+        "`./gradlew :app:generateBaselineProfile`; do not edit it by hand. That task runs instrumentation tests, " +
+        "so it needs a rooted device or emulator, a Gradle Managed Device with the `aosp` image, or a device with " +
+        "Android 13 or later (Macrobenchmark 1.2.0 or later). Where the build sets " +
+        "`automaticGenerationDuringBuild = true`, every `assembleRelease` starts those tests as well; with no " +
+        "device, pass `-Pandroid.baselineProfile.automaticGenerationDuringBuild=false`. The profile is installed " +
+        "for release builds only, so a debug build shows nothing of it",
     "core-splashscreen" to
         "Splash screen: call `installSplashScreen()` in the starting activity before `super.onCreate()`; that " +
         "call is what puts the app's own theme back. The manifest gives that activity a theme whose parent is " +
@@ -316,6 +324,7 @@ private val NOTE_STARTS =
         "Paging:",
         "Coroutines:",
         "Material icons:",
+        "Baseline profile:",
         "Splash screen:",
         "Consent (UMP):",
         "Play Billing:",

@@ -807,7 +807,7 @@ class RulesTest {
 
         val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
 
-        assertTrue("Material icons:" in section && "isMinifyEnabled = true" in section, section)
+        assertTrue("Material icons:" in section && "isMinifyEnabled = true" in section && "`?attr/`" in section, section)
     }
 
     @Test
@@ -843,6 +843,24 @@ class RulesTest {
         val section = projectChecks(listOf("plugins { id(\"com.android.application\") }")).orEmpty()
 
         assertTrue("Splash screen:" !in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_baselineProfilePlugin_saysTheTaskNeedsADevice() {
+        val catalog = "baselineprofile = { id = \"androidx.baselineprofile\", version = \"1.4.1\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("Baseline profile:" in section && "automaticGenerationDuringBuild=false" in section, section)
+    }
+
+    @Test
+    fun test_projectChecks_profileInstallerWithoutThePlugin_saysNothingOfGeneratingAProfile() {
+        val catalog = "profileinstaller = { module = \"androidx.profileinstaller:profileinstaller\", version = \"1.4.1\" }"
+
+        val section = projectChecks(listOf("plugins { id(\"com.android.application\") }", catalog)).orEmpty()
+
+        assertTrue("Baseline profile:" !in section, section)
     }
 
     @Test
